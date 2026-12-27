@@ -94,7 +94,7 @@ export function seedFactions() {
     const id = slug(name);
     return {
       id, name, category, tier, hold, status: 0, visible: false, archived: false, atWarWith: [],
-      lastActiveRound: 0, page, img: null, journalUuid: null, gmNotes: "",
+      lastActiveRound: 0, page, img: null, journalUuid: null, itemUuid: null, gmNotes: "",
       clocks: clocks.map(([label, size, repeating = false], i) => ({
         id: `${id}-${i + 1}`, name: label, playerName: "", size, value: 0,
         visible: false, active: true, repeating, timesFilled: 0

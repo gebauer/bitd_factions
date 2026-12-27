@@ -1,3 +1,4 @@
+import { linkByName } from "./compendium.mjs";
 import { MOD } from "./data.mjs";
 import { commit, env, getState } from "./store.mjs";
 import { exportState, planImport } from "./transfer.mjs";
@@ -28,6 +29,8 @@ export async function importWithPreview(json, { mode = "merge" } = {}) {
   if (mode === "replace") exportToFile("sicherung");
   await commit("import", { json: typeof json === "string" ? json : JSON.stringify(json), mode });
   if (mode === "replace") await game.settings.set(MOD, "setupDone", true);
+  // Files from before the compendium links have none at all: add them again.
+  if (!getState().factions.some((f) => f.itemUuid)) await linkByName().catch((err) => console.warn(`${MOD} |`, err));
   ui.notifications.info("Fraktionen: Import abgeschlossen.");
   return true;
 }

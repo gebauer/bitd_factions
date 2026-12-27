@@ -6,6 +6,9 @@
   {{#if isGM}}
   <button type="button" data-action="preview" class="{{#if preview}}on{{/if}}" aria-pressed="{{#if preview}}true{{else}}false{{/if}}"><i class="fa-solid fa-eye"></i> Spieleransicht</button>
   {{#unless preview}}
+  <button type="button" data-action="round" class="strong">{{#if hasDraft}}Runde fortsetzen{{else}}Fraktionsrunde{{/if}}</button>
+  <button type="button" data-action="quick">Nach dem Score</button>
+  {{#if hasUndo}}<button type="button" data-action="undo">Letzte Runde rückgängig</button>{{/if}}
   <button type="button" data-action="archived" class="{{#if showArchived}}on{{/if}}" aria-pressed="{{#if showArchived}}true{{else}}false{{/if}}">Archiv zeigen</button>
   <button type="button" data-action="add"><i class="fa-solid fa-plus"></i> Fraktion</button>
   <button type="button" data-action="importData">Import</button>

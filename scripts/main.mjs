@@ -1,6 +1,9 @@
 import { MOD } from "./data.mjs";
+import { linkByName } from "./compendium.mjs";
 import { openDetail } from "./detail-app.mjs";
 import { openOverview } from "./overview-app.mjs";
+import { openQuick } from "./quick-app.mjs";
+import { openRound } from "./round-app.mjs";
 import { registerRulebookLinks } from "./rulebook.mjs";
 import { openSetup } from "./setup-app.mjs";
 import { getState, getView, initializeData, invalidate, registerSocket } from "./store.mjs";
@@ -12,6 +15,7 @@ Hooks.once("init", () => {
   const reg = (key, data) => game.settings.register(MOD, key, data);
   reg("data", { scope: "world", config: false, type: Object, default: {}, onChange: invalidate });
   reg("setupDone", { scope: "world", config: false, type: Boolean, default: false, onChange: invalidate });
+  reg("itemsLinked", { scope: "world", config: false, type: Boolean, default: false });
   reg("showTier", {
     name: "Tier und Hold für Spieler", hint: "Spieler sehen Tier und Hold aufgedeckter Fraktionen.",
     scope: "world", config: true, type: Boolean, default: true, onChange: invalidate
@@ -40,6 +44,7 @@ Hooks.once("ready", async () => {
   registerRulebookLinks();
   game.modules.get(MOD).api = {
     open: (factionId) => (factionId ? openDetail(factionId) : openOverview()),
+    openRound: async () => { requireGM(); return openRound(); },
     addEntry: async (data) => { requireGM(); return addEntry(data); },
     getFactions: () => getView().factions,
     exportData: () => { requireGM(); return exportState(getState()); },
@@ -47,6 +52,12 @@ Hooks.once("ready", async () => {
   };
   try {
     await initializeData();
+    // Once per world: icons and links from the system's faction compendium.
+    if (game.user === game.users.activeGM && !game.settings.get(MOD, "itemsLinked")) {
+      const n = await linkByName();
+      await game.settings.set(MOD, "itemsLinked", true);
+      if (n) ui.notifications.info(`Fraktionen: ${n} Fraktionen mit dem Kompendium verknüpft.`);
+    }
     if (game.user === game.users.activeGM && !game.settings.get(MOD, "setupDone")) openSetup();
   } catch (err) {
     console.error(`${MOD} |`, err);
@@ -69,8 +80,10 @@ Hooks.on("renderJournalDirectory", (app, html) => {
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = controls.tokens?.tools;
   if (!tools) return;
-  tools[MOD] = {
-    name: MOD, title: "Fraktionen", icon: "fa-solid fa-people-group",
-    order: Object.keys(tools).length + 1, button: true, visible: true, onChange: () => openOverview()
+  const add = (name, title, icon, visible, open) => {
+    tools[name] = { name, title, icon, order: Object.keys(tools).length + 1, button: true, visible, onChange: () => open() };
   };
+  add(MOD, "Fraktionen", "fa-solid fa-people-group", true, openOverview);
+  add(`${MOD}-round`, "Fraktionsrunde", "fa-solid fa-chess", game.user.isGM, openRound);
+  add(`${MOD}-quick`, "Nach dem Score", "fa-solid fa-bolt", game.user.isGM, openQuick);
 });

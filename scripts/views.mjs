@@ -57,7 +57,7 @@ function factionView(view, f) {
   return out;
 }
 
-const byName = (a, b) => a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, ""), "de");
+export const byName = (a, b) => a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, ""), "de");
 const strength = (f) => (f.tier ?? 0) * 2 + (f.hold === "strong" ? 1 : 0);
 export const SORTS = {
   name: { label: "Name", fn: byName },
@@ -122,6 +122,7 @@ export function buildDetail(view, id, { publicLog = [] } = {}) {
       wars: f.atWarWith.map((x) => ({ id: x, name: byId.get(x)?.name ?? x })),
       enemies: view.factions.filter((x) => x.id !== id && !x.archived && !f.atWarWith.includes(x.id)).sort(byName).map((x) => ({ id: x.id, name: x.name }))
     };
+    out.hasItem = !!f.itemUuid;
     out.deltas = [-3, -2, -1, 0, 1, 2, 3].map((n) => ({ n, label: n ? signed(n) : "Status bleibt", selected: n === 0 }));
     out.newSizes = CLOCK_SIZES.map((n) => ({ n, selected: n === 8 }));
   }

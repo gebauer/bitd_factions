@@ -48,6 +48,7 @@
     <label>Regelbuchseite <input type="number" min="1" data-field="page" data-faction="{{id}}" value="{{page}}"></label>
     <label>Bild (Pfad) <input type="text" data-field="img" data-faction="{{id}}" value="{{img}}"></label>
     <label>Journal (UUID) <input type="text" data-field="journalUuid" data-faction="{{id}}" value="{{journalUuid}}"></label>
+    <label>Aus dem Kompendium <select data-field="itemUuid" data-faction="{{id}}"><option value="">– nicht verknüpft –</option>{{#each ../items}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}} ({{source}})</option>{{/each}}</select></label>
     {{#if journalUuid}}<button type="button" data-action="openJournal">Journal öffnen</button>{{/if}}
     <label class="bitdf-check"><input type="checkbox" data-field="archived" data-faction="{{id}}" {{#if archived}}checked{{/if}}> Archiviert (für Spieler unsichtbar)</label>
     <div class="wide">
@@ -58,6 +59,14 @@
     </div>
   </div>
 </details>
+{{#if ../info}}
+<details data-key="info">
+  <summary>Hintergrund aus dem Kompendium (nur SL)</summary>
+  {{#if ../info.missing}}<p class="bitdf-hint">Der verknüpfte Gegenstand wurde nicht gefunden.</p>{{else}}
+  <dl class="bitdf-info">{{#each ../info.rows}}<dt>{{label}}</dt><dd>{{text}}</dd>{{/each}}</dl>
+  <button type="button" data-action="openItem">Bogen öffnen</button>{{/if}}
+</details>
+{{/if}}
 <details data-key="clocks">
   <summary>Uhren bearbeiten</summary>
   {{#each clocks}}

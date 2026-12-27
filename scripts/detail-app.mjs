@@ -1,4 +1,5 @@
 import { MOD } from "./data.mjs";
+import { itemInfo, listItems, openItem } from "./compendium.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { getPlayerView, getState, getView, tryCommit } from "./store.mjs";
 import { KeepState, addEntry, bindClockRightClick, changeStatus, confirmDialog, confirmLeaks, esc, formDialog, tick, toggleVisible } from "./ui-common.mjs";
@@ -23,7 +24,8 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
       removeClock: DetailApp.#removeClock,
       addWar: DetailApp.#addWar,
       endWar: (ev, t) => tryCommit("setWar", { a: t.dataset.faction, b: t.dataset.enemy, on: false }),
-      openJournal: DetailApp.#openJournal
+      openJournal: DetailApp.#openJournal,
+      openItem: DetailApp.#openItem
     }
   };
 
@@ -35,6 +37,14 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
     const view = getView();
     const ctx = buildDetail(view, this.factionId, { publicLog: view.gm ? getPlayerView().log : [] });
     if (!ctx) return { missing: true };
+    if (view.gm) {
+      this.items ??= await listItems();
+      const current = ctx.edit.itemUuid;
+      ctx.items = this.items.map((i) => ({ ...i, selected: i.uuid === current })).sort((a, b) => a.name.localeCompare(b.name));
+      ctx.info = await itemInfo(this.factionId);
+      // Keep a link visible even if its compendium is switched off.
+      if (current && !this.items.some((i) => i.uuid === current)) ctx.items.unshift({ uuid: current, name: "Verknüpfter Gegenstand", source: "nicht gefunden", selected: true });
+    }
     return {
       ...ctx,
       rule: { faction: ruleLink(ctx.faction.page), tier: ruleLink(ctx.pages.tier), status: ruleLink(ctx.pages.status), clocks: ruleLink(ctx.pages.clocks) }
@@ -54,6 +64,7 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
   _onClose(options) {
     super._onClose(options);
     Hooks.off(`${MOD}.changed`, this._hook);
+    this.items = null;   // read the compendiums again next time
   }
 
   /** Fields with [data-field] are saved as soon as they change. */
@@ -63,6 +74,11 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
     let value = el.type === "checkbox" ? el.checked : el.value;
     if (["tier", "size", "page"].includes(field)) value = value === "" ? null : Number(value);
     const patch = { [field]: value };
+    if (field === "itemUuid") {
+      // Bring the new item's image along, unless the GM has set an own one.
+      const f = getState().factions.find((x) => x.id === faction), img = (uuid) => this.items?.find((i) => i.uuid === uuid)?.img ?? null;
+      if (f && (!f.img || f.img === img(f.itemUuid))) patch.img = img(value);
+    }
     const done = clock
       ? await tryCommit("updateClock", { factionId: faction, clockId: clock, patch })
       : await tryCommit("updateFaction", { id: faction, patch });
@@ -124,6 +140,8 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
     const b = this.element.querySelector("[name=enemy]").value;
     if (b) await tryCommit("setWar", { a: this.factionId, b, on: true });
   }
+
+  static #openItem() { return openItem(this.factionId); }
 
   static async #openJournal() {
     const uuid = getState().factions.find((f) => f.id === this.factionId)?.journalUuid;

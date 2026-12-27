@@ -1,0 +1,3 @@
+<nav class="bitdf-toolbar">
+  {{#each steps}}<button type="button" data-action="goto" data-step="{{i}}" class="{{#if active}}on{{/if}}" {{#if active}}aria-current="step"{{/if}}>{{n}} {{label}}</button>{{/each}}
+</nav>

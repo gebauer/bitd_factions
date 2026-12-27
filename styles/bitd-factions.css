@@ -36,6 +36,7 @@
 .bitdf .window-content :is(p, ul, ol, h1, h2, h4) { margin: 0; }
 .bitdf .window-content :is(ul, ol) { list-style: none; padding: 0; }
 .bitdf .window-content li { margin: 0; }
+.bitdf .window-content * { font-variant-numeric: lining-nums !important; }   /* the font shorthand resets it */
 .bitdf .window-content :is(input:not([type=checkbox]), select, textarea) { font: 400 1em var(--bf-serif); background: #fff; color: var(--bf-ink); border: 1px solid var(--bf-line); border-radius: 3px; }
 .bitdf .window-content :is(input:not([type=checkbox]), select) { height: 2.1em; }
 .bitdf .window-content textarea { resize: vertical; padding: 6px 8px; line-height: 1.35; }
@@ -160,3 +161,31 @@
   .bitdf-log li { grid-template-columns: 1fr; gap: 4px; }
   .bitdf-entry { grid-column: 1; }
 }
+
+/* ---------- Quick entry and faction round ---------- */
+.bitdf h3 { margin: 0; font: 700 1.1em var(--bf-display); border: none; color: var(--bf-ink); }
+.bitdf .window-content input[type=number] { width: 4.2em; flex: none; }
+.bitdf-form input[type=number] { width: auto !important; }
+.bitdf-rows li { display: grid; grid-template-columns: 1fr auto 9.5em auto; gap: 10px; align-items: center; padding: 8px 0 !important; border-bottom: 1px solid var(--bf-line); }
+.bitdf-preview small { display: block; font-weight: 400; }
+.bitdf-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 8px; }
+.bitdf .window-content .bitdf-picks button { display: flex; gap: 10px; align-items: center; justify-content: flex-start; width: 100%; height: 100%; text-align: left; white-space: normal; }
+.bitdf-picks img { width: 2.6em; height: 2.6em; border: none; flex: none; }
+.bitdf-picks button.on::after { content: "✓"; margin-left: auto; font-weight: 800; }
+.bitdf-block { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; background: #fbfaf5; border: 1px solid var(--bf-line); }
+.bitdf-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.bitdf-roll { display: flex; gap: 12px; align-items: flex-start; }
+.bitdf-roll > div { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.bitdf-roll em { color: var(--bf-red); font-weight: 700; }
+.bitdf-face { width: 4.2em; height: 4.2em; flex: none; }
+.bitdf-result { padding-left: 10px; border-left: 4px solid var(--bf-ink); }
+.bitdf-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.bitdf-summary section { padding: 10px 12px; border: 2px solid var(--bf-ink); }
+.bitdf-summary section + section { border-style: dashed; }
+.bitdf-summary li { padding: 4px 0 !important; white-space: pre-line; overflow-wrap: anywhere; }
+.bitdf-foot { position: sticky; bottom: -24px; margin: 0 -20px -24px; padding: 10px 20px; background: var(--bf-paper-2); border-top: 2px solid var(--bf-ink); }
+.bitdf-foot .grow { flex: 1; }
+.bitdf .bitdf-info { margin: 0 0 8px; }
+.bitdf-info dt { font-weight: 700; color: var(--bf-ink); }
+.bitdf-info dd { margin: 0 0 6px; color: var(--bf-ink); }
+@container bitdf (max-width: 620px) { .bitdf-summary, .bitdf-rows li { grid-template-columns: 1fr; } }

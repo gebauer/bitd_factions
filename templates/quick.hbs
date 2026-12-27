@@ -1,0 +1,26 @@
+<div class="bitdf-page">
+  <label class="bitdf-label">Fraktion hinzufügen
+    <select name="add"><option value="">– wählen –</option>{{#each choices}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+  </label>
+  {{#if rows}}
+  <ul class="bitdf-rows">
+    {{#each rows}}
+    <li>
+      <span class="bitdf-name">{{name}}{{#if hidden}} <small>verdeckt</small>{{/if}}</span>
+      <span class="bitdf-buttons">
+        {{#each buttons}}<button type="button" data-action="delta" data-faction="{{../id}}" data-delta="{{n}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{text}}</button>{{/each}}
+        <input type="number" name="custom" data-faction="{{id}}" min="-6" max="6" value="{{delta}}" aria-label="Eigener Wert für {{name}}">
+      </span>
+      <b class="bitdf-preview">{{preview}} <small>{{label}}</small></b>
+      <button type="button" data-action="remove" data-faction="{{id}}" aria-label="{{name}} entfernen">✕</button>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}<p class="bitdf-empty">Wähle alle Fraktionen, die der Score betroffen hat.</p>{{/if}}
+  <div class="bitdf-form" data-keep>
+    <label class="wide">Gerücht (Spieler) <textarea name="playerText" rows="3"></textarea></label>
+    <label class="wide">Notiz (nur SL) <textarea name="gmNote" rows="2"></textarea></label>
+    <label>Datum im Spiel <input type="text" name="date" placeholder="optional" maxlength="200"></label>
+    <button type="button" class="strong" data-action="save">Eintragen</button>
+  </div>
+</div>

@@ -38,3 +38,5 @@ To change a decision, add a new ADR and mark the old one as superseded. When the
 | [0025](0025-first-run-hidden.md) | Book factions start hidden until the first-run dialog is confirmed | Proposed (default) |
 | [0026](0026-player-view-omissions.md) | What else the player view leaves out | Proposed (default) |
 | [0027](0027-entries-and-status.md) | Editing the logbook doesn't change the status | Proposed (default) |
+| [0028](0028-compendium-links.md) | Link factions with compendium items | Proposed (default) |
+| [0029](0029-round-details.md) | Details of the faction round | Proposed (default) |

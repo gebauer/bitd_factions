@@ -1,6 +1,9 @@
 import { CATEGORIES, HOLDS, MOD, tierLabel } from "./data.mjs";
 import { ruleLink } from "./rulebook.mjs";
-import { getView, preview, tryCommit } from "./store.mjs";
+import { getState, getView, preview, tryCommit } from "./store.mjs";
+import { linkByName } from "./compendium.mjs";
+import { openQuick } from "./quick-app.mjs";
+import { openRound, undoLastRound } from "./round-app.mjs";
 import { KeepState, bindClockRightClick, changeStatus, formDialog, tick, toggleVisible } from "./ui-common.mjs";
 import { SORTS, buildOverview } from "./views.mjs";
 import { openDetail } from "./detail-app.mjs";
@@ -24,7 +27,10 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
       add: OverviewApp.#add,
       exportData: () => exportToFile(),
       importData: () => importDialog(),
-      setup: () => openSetup()
+      setup: () => openSetup(),
+      round: () => openRound(),
+      quick: () => openQuick(),
+      undo: () => undoLastRound()
     }
   };
 
@@ -42,7 +48,7 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
     const ctx = buildOverview(view, this);
     return {
       ...ctx, search: this.search, showArchived: this.showArchived,
-      isGM: game.user.isGM, preview: preview.on,
+      isGM: game.user.isGM, hasDraft: view.gm && !!getState().draft, hasUndo: view.gm && !!getState().undo, preview: preview.on,
       needsSetup: game.user.isGM && !game.settings.get(MOD, "setupDone"),
       sorts: Object.entries(SORTS).filter(([id]) => id !== "tier" || view.showTier).map(([id, s]) => ({ id, label: s.label, selected: id === this.sort })),
       warRule: ruleLink(ctx.warPage)
@@ -85,7 +91,9 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
     (el) => ({ name: el.fname.value, category: el.category.value, tier: Number(el.tier.value), hold: el.hold.value }), { ok: "Anlegen" });
     if (!data) return;
     const id = await tryCommit("addFaction", { data });
-    if (id) openDetail(id);
+    if (!id) return;
+    await linkByName().catch((err) => console.warn(`${MOD} |`, err));
+    openDetail(id);
   }
 }
 

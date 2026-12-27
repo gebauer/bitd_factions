@@ -3,6 +3,7 @@
  * ------------------------------------------------------------------ */
 import { CATEGORIES, CLOCK_SIZES, SOURCES, seedFactions } from "./data.mjs";
 import { clampStatus, clampTier, tickValue, TIER_MAX } from "./rules.mjs";
+import { changeDraft, describeChanges, finishRound, undoRound } from "./round.mjs";
 
 export const SCHEMA = 1;
 
@@ -36,7 +37,7 @@ export function normalizeFaction(f = {}, id) {
     atWarWith: [...new Set(Array.isArray(f.atWarWith) ? f.atWarWith.map(String) : [])],
     lastActiveRound: Math.max(0, int(f.lastActiveRound)),
     page: int(f.page) > 0 ? int(f.page) : null,
-    img: strOrNull(f.img), journalUuid: strOrNull(f.journalUuid), gmNotes: str(f.gmNotes),
+    img: strOrNull(f.img), journalUuid: strOrNull(f.journalUuid), itemUuid: strOrNull(f.itemUuid), gmNotes: str(f.gmNotes),
     clocks: (Array.isArray(f.clocks) ? f.clocks : []).map((c, i) => normalizeClock(c, `${f.id ?? id}-${i + 1}`))
   };
 }
@@ -105,6 +106,21 @@ function needEntry(state, id) {
   return e;
 }
 
+/** Detects whether anything was changed since a round was finished. */
+export function fingerprint(state) {
+  const text = JSON.stringify([state.round, state.factions, state.log]);
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677);
+  }
+  return `${text.length}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+}
+export const changedSinceRound = (state) => !!state.undo && state.undo.after !== fingerprint(state);
+
+/** Same faction under slightly different spellings: "The Path of Echoes" = "Path of Echoes". */
+export const nameKey = (name) => norm(name).replace(/^the /, "").replace(/[^\p{L}\p{N}]/gu, "");
+
 /** Hidden factions of an entry whose name appears in the text players will read. */
 export function leakedNames(state, factionIds, playerText) {
   const text = norm(playerText);
@@ -117,7 +133,7 @@ export function leakedNames(state, factionIds, playerText) {
 
 /* ---------------- Changes ---------------- */
 
-const FACTION_FIELDS = ["name", "category", "tier", "hold", "visible", "archived", "page", "img", "journalUuid", "gmNotes"];
+const FACTION_FIELDS = ["name", "category", "tier", "hold", "visible", "archived", "page", "img", "journalUuid", "itemUuid", "gmNotes"];
 const CLOCK_FIELDS = ["name", "playerName", "size", "value", "visible", "active", "repeating"];
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && k in o).map((k) => [k, o[k]]));
 
@@ -210,6 +226,26 @@ const OPS = {
     const e = needEntry(s, id);
     Object.assign(e, normalizeEntry({ ...e, ...pick(patch, ["date", "playerText", "gmNote", "playerVisible"]) }));
   },
+  /** Connect factions with compendium items of the same name. Never overwrites a link or an image. */
+  linkItems(s, { items = [] }) {
+    const byName = new Map();
+    for (const it of items) if (it?.uuid && it.name && !byName.has(nameKey(it.name))) byName.set(nameKey(it.name), it);
+    let n = 0;
+    for (const f of s.factions) {
+      const it = byName.get(nameKey(f.name));
+      if (!it || f.itemUuid) continue;
+      f.itemUuid = String(it.uuid);
+      f.img ??= strOrNull(it.img);
+      n++;
+    }
+    return n;
+  },
+  draft: (s, args, env) => changeDraft(s, args, env),
+  finishRound: (s, args, env) => finishRound(s, OPS, env, fingerprint),
+  undoRound: (s) => undoRound(s),
+  setUndoJournal(s, { uuid }) {
+    if (s.undo) s.undo.journalUuid = strOrNull(uuid);
+  },
   removeEntry(s, { id }) {
     needEntry(s, id);
     s.log = s.log.filter((e) => e.id !== id);
@@ -256,6 +292,15 @@ export function playerView(state, { showTier = true } = {}) {
   })).filter((e) => e.allowed && e.factionIds.length && (e.changes.length || e.playerText.trim()))
     .map(({ allowed, ...e }) => e);
   return { schema: state.schema, round: state.round, gm: false, showTier, factions, log };
+}
+
+/** What would finishing the round do? Compares the views before and after, so it can't differ from the real thing. */
+export function roundSummary(state, env, options) {
+  const after = applyOp(state, "finishRound", {}, env).state;
+  const players = describeChanges(playerView(state, options), playerView(after, options));
+  const all = describeChanges(gmView(state), gmView(after));
+  const known = new Set(players);
+  return { players, gmOnly: all.filter((x) => !known.has(x)) };
 }
 
 export { TIER_MAX };
