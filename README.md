@@ -46,7 +46,7 @@ https://github.com/gebauer/bitd_factions/releases/latest/download/module.json
 
 **Nach dem Score:** ändert den Status mehrerer Fraktionen mit einem gemeinsamen Eintrag.
 
-**Fraktionsrunde:** führt in sechs Schritten durch die Downtime der Fraktionen: wählen, Manöver, Uhren, Folgen, Gerüchte, Abschluss. Die Würfe erscheinen nicht im Chat. Die Runde lässt sich unterbrechen. Erst der Abschluss ändert etwas; vorher steht dort getrennt, was Spieler sehen und was nur die SL sieht. Zu jeder Runde entsteht eine Seite im privaten Journal „Fraktionsrunden (SL)“.
+**Fraktionsrunde:** führt in sechs Schritten durch die Downtime der Fraktionen: wählen, Manöver, Uhren, Folgen, Gerüchte, Abschluss. Bei der Auswahl helfen Vorschläge, Favoriten, Suche und Schnellfilter. Die Würfe erscheinen nicht im Chat. Die Runde lässt sich unterbrechen. Erst der Abschluss ändert etwas; vorher steht dort getrennt, was Spieler sehen und was nur die SL sieht. Zu jeder Runde entsteht eine Seite im privaten Journal „Fraktionsrunden (SL)“.
 
 **Letzte Runde rückgängig:** stellt den Stand vor dem letzten Abschluss wieder her. Spätere Änderungen gehen dabei verloren; das Modul warnt vorher.
 

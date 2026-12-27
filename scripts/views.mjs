@@ -100,13 +100,17 @@ function passes(view, active) {
   return (f) => either.every((l) => l.some((x) => x.test(f, view))) && marks.every((x) => x.test(f, view));
 }
 
+/** Factions of a view that match the search text and the quick filters. */
+export function findFactions(view, { search = "", filters = new Set() } = {}) {
+  const q = search.trim().toLowerCase();
+  return view.factions.filter((f) => !q || f.name.toLowerCase().includes(q)).filter(passes(view, filters));
+}
+
 export function buildOverview(view, { search = "", sort = "name", showArchived = false, filters = new Set() } = {}) {
   const q = search.trim().toLowerCase();
   const order = SORTS[sort === "tier" && !view.showTier ? "name" : sort] ?? SORTS.name;
-  const list = view.factions
+  const list = findFactions(view, { search, filters })
     .filter((f) => !f.archived || showArchived)
-    .filter((f) => !q || f.name.toLowerCase().includes(q))
-    .filter(passes(view, filters))
     .sort((a, b) => b.favorite - a.favorite || order.fn(a, b));   // favourites first within their category
   const groups = CATEGORIES
     .map((c) => ({ id: c.id, label: c.label, factions: list.filter((f) => f.category === c.id).map((f) => factionView(view, f)) }))

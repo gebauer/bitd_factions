@@ -1,12 +1,12 @@
 import { MOD, HOLDS, PAGES, signed, tierLabel } from "./data.mjs";
 import { openDetail } from "./detail-app.mjs";
-import { changedSinceRound, leakedNames, roundSummary } from "./model.mjs";
+import { changedSinceRound, gmView, leakedNames, roundSummary } from "./model.mjs";
 import { MANEUVERS, STEPS, normalizeDraft, plannedValue, suggestFactions } from "./round.mjs";
 import { diceToRoll, effective, evaluateRoll, idleRounds, reduceHold } from "./rules.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { env, getState, tryCommit } from "./store.mjs";
-import { KeepState, confirmDialog, esc } from "./ui-common.mjs";
-import { byName, clockSVG, strengthLabel } from "./views.mjs";
+import { KeepState, confirmDialog, esc, toggleFavorite } from "./ui-common.mjs";
+import { byName, clockSVG, filterGroups, findFactions, strengthLabel } from "./views.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const change = (action, args = {}) => tryCommit("draft", { action, ...args });
@@ -22,6 +22,10 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
     actions: {
       goto: RoundApp.#goto,
       pick: (ev, t) => change("pick", { id: t.dataset.faction }),
+      drop: (ev, t) => change("pick", { id: t.dataset.faction }),
+      toggleFavorite,
+      filter: RoundApp.#filter,
+      clearFilters: RoundApp.#clearFilters,
       maneuver: (ev, t) => change("maneuver", { id: t.dataset.faction, value: t.dataset.value }),
       open: (ev, t) => openDetail(t.dataset.faction),
       roll: RoundApp.#roll,
@@ -45,6 +49,9 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
   /** Extra dice for the next roll and number of rolls, by clock. Not worth storing. */
   mods = {};
   counts = {};
+  /** Search and quick filters of step 1. */
+  search = "";
+  filters = new Set();
 
   async _prepareContext() {
     const state = getState(), d = normalizeDraft(state);
@@ -59,13 +66,25 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
     if (step.id === "pick") {
       const all = suggestFactions(state).map((s) => {
         const f = byId.get(s.id);
-        return { id: f.id, name: f.name, img: f.img, hidden: !f.visible, strength: strengthLabel(f), reasons: s.reasons.join(" · "), score: s.score, picked: d.picks.includes(f.id) };
+        return { id: f.id, name: f.name, img: f.img, hidden: !f.visible, strength: strengthLabel(f), reasons: s.reasons.join(" · "), favorite: f.favorite, picked: d.picks.includes(f.id) };
       });
-      const top = new Set(all.slice(0, 8).map((x) => x.id));
-      ctx.lists = [
-        { title: "Vorschläge", rows: all.filter((x) => top.has(x.id) || x.picked) },
-        { title: "Alle anderen", rows: all.filter((x) => !top.has(x.id) && !x.picked).sort(byName) }
-      ];
+      const view = gmView(state);
+      ctx.search = this.search;
+      ctx.filterGroups = filterGroups(view, this.filters);
+      ctx.filtered = this.filters.size > 0 || !!this.search.trim();
+      ctx.picked = d.picks.map((id) => ({ id, name: byId.get(id).name }));
+      if (ctx.filtered) {
+        const hits = new Set(findFactions(view, this).map((f) => f.id));
+        const rows = all.filter((x) => hits.has(x.id));
+        ctx.lists = [{ title: rows.length ? `${rows.length} Treffer` : "Keine Fraktion passt zu Suche und Filter.", rows }];
+      } else {
+        const rest = all.filter((x) => !x.favorite), top = new Set(rest.slice(0, 8).map((x) => x.id));
+        ctx.lists = [
+          { title: "★ Favoriten", rows: all.filter((x) => x.favorite) },
+          { title: "Vorschläge", rows: rest.filter((x) => top.has(x.id)) },
+          { title: "Alle anderen", rows: rest.filter((x) => !top.has(x.id)).sort(byName) }
+        ].filter((l) => l.rows.length);
+      }
       ctx.countHint = d.picks.length < 3 ? "Üblich sind 3 bis 5." : d.picks.length > 5 ? "Mehr als die üblichen 3 bis 5." : "";
       return ctx;
     }
@@ -120,6 +139,11 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
 
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
+    this.element.addEventListener("input", (ev) => {
+      if (ev.target.name !== "search") return;
+      this.search = ev.target.value;
+      this.render({ parts: ["main"] });
+    });
     this.element.addEventListener("change", (ev) => {
       const el = ev.target, { field, faction, clock, roll } = el.dataset;
       if (el.name === "date") return change("date", { value: el.value });
@@ -136,6 +160,19 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
   _onClose(options) {
     super._onClose(options);
     Hooks.off(`${MOD}.changed`, this._hook);
+  }
+
+  static #filter(ev, t) {
+    const id = t.dataset.filter;
+    if (!this.filters.delete(id)) this.filters.add(id);
+    this.render({ parts: ["main"] });
+  }
+
+  static #clearFilters() {
+    this.filters.clear();
+    this.search = "";
+    this.element.querySelector("[name=search]").value = "";
+    this.render({ parts: ["main"] });
   }
 
   static async #goto(ev, t) {

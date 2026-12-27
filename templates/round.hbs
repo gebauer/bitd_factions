@@ -4,11 +4,17 @@
 {{#if pick}}
 <h2>Runde {{nextRound}}: Wer handelt? {{{rule}}}</h2>
 <p><b>{{count}} gewählt.</b> {{countHint}}</p>
+{{#if picked}}<p class="bitdf-buttons">{{#each picked}}<button type="button" class="strong" data-action="drop" data-faction="{{id}}" title="Nicht mehr wählen">{{name}} ✕</button>{{/each}}</p>{{/if}}
+<input type="search" name="search" value="{{search}}" placeholder="Fraktion suchen" aria-label="Fraktion suchen">
+<div class="bitdf-filters" role="group" aria-label="Schnellfilter">
+  {{#each filterGroups}}<span>{{#each buttons}}<button type="button" data-action="filter" data-filter="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span>{{/each}}
+  {{#if filtered}}<button type="button" data-action="clearFilters">✕ Alles zeigen</button>{{/if}}
+</div>
 {{#each lists}}
 <h3>{{title}}</h3>
 <ul class="bitdf-picks">
   {{#each rows}}
-  <li><button type="button" data-action="pick" data-faction="{{id}}" class="{{#if picked}}on{{/if}}" aria-pressed="{{#if picked}}true{{else}}false{{/if}}">
+  <li><button type="button" class="bitdf-star {{#if favorite}}on{{/if}}" data-action="toggleFavorite" data-faction="{{id}}" aria-pressed="{{#if favorite}}true{{else}}false{{/if}}" aria-label="{{name}} als Favorit" title="Favorit">{{#if favorite}}★{{else}}☆{{/if}}</button><button type="button" data-action="pick" data-faction="{{id}}" class="{{#if picked}}on{{/if}}" aria-pressed="{{#if picked}}true{{else}}false{{/if}}">
     {{#if img}}<img src="{{img}}" alt="">{{/if}}
     <span><b>{{name}}</b>{{#if hidden}} <small>verdeckt</small>{{/if}} <small>{{strength}}</small><br><small>{{reasons}}</small></span>
   </button></li>

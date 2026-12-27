@@ -2,7 +2,7 @@
   "id": "bitd_factions",
   "title": "BitD Fraktionen (Claude)",
   "description": "Fraktionen für Blades in the Dark: Status mit der Crew, Uhren und Logbuch für Spieler und SL. (Claude)",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "authors": [{ "name": "Jan Gebauer" }],
   "compatibility": { "minimum": "14", "verified": "14" },
   "relationships": {
