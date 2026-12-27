@@ -1,0 +1,6 @@
+# Windows download markers
+*:Zone.Identifier
+
+node_modules/
+.DS_Store
+*.zip
