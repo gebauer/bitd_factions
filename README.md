@@ -36,6 +36,10 @@ https://github.com/gebauer/bitd_factions/releases/latest/download/module.json
 
 **Übersicht:** Ein Klick auf den Namen öffnet Status, Uhren und Logbuch der Fraktion. Die SL sieht zusätzlich verdeckte Fraktionen (gestrichelt), geheime Uhren und untätige Runden. „Spieleransicht“ zeigt genau das, was die Spieler sehen.
 
+**Schnellfilter:** Die Knöpfe unter der Suche filtern nach Kategorie, Status und Merkmalen wie „Im Krieg“ oder „Uhr fast voll“, bei der SL auch „Verdeckt“ und „Untätig“. Mehrere Kategorien oder mehrere Status erweitern die Auswahl, alles andere grenzt sie weiter ein. Der Filter gilt nur für den eigenen Bildschirm.
+
+**Favoriten:** Mit dem Stern markiert die SL die wichtigsten Fraktionen der Kampagne. Sie stehen in ihrer Kategorie oben, lassen sich mit „★ Favoriten“ filtern und werden in der Fraktionsrunde eher vorgeschlagen. Spieler sehen den Stern bei aufgedeckten Fraktionen, können ihn aber nicht ändern.
+
 **Uhren (SL):** Klick +1, Rechtsklick −1. Jede Uhr ist geheim, bis „Spieler sehen sie“ angehakt ist. Mit „Name für Spieler“ sehen die Spieler nur den Fortschritt und nicht das wahre Ziel.
 
 **Status:** Jede Änderung kommt ins Logbuch. Bei aufgedeckten Fraktionen sehen die Spieler sie sofort. Bei verdeckten fragt das Modul, ob sie aufgedeckt werden sollen.
@@ -83,7 +87,7 @@ Fraktionen werden zuerst über `id`, dann über `name` zugeordnet (Groß- und Kl
 | `category` | `underworld`, `institution`, `labor`, `fringe`, `custom` |
 | `tier`, `hold` | 0 bis 6; `strong` oder `weak` (Grundwerte ohne Krieg) |
 | `status` | −3 bis 3 |
-| `visible`, `archived` | `true` oder `false` |
+| `visible`, `archived`, `favorite` | `true` oder `false` |
 | `atWarWith` | Liste von Namen oder ids |
 | `lastActiveRound`, `page` | ganze Zahlen |
 | `img`, `journalUuid`, `itemUuid`, `gmNotes` | Text |

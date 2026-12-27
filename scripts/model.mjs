@@ -33,7 +33,7 @@ export function normalizeFaction(f = {}, id) {
     id: str(f.id ?? id, 64), name: str(f.name, 200),
     category: CATEGORIES.some((c) => c.id === f.category) ? f.category : "custom",
     tier: clampTier(f.tier), hold: f.hold === "strong" ? "strong" : "weak",
-    status: clampStatus(f.status), visible: f.visible === true, archived: f.archived === true,
+    status: clampStatus(f.status), visible: f.visible === true, archived: f.archived === true, favorite: f.favorite === true,
     atWarWith: [...new Set(Array.isArray(f.atWarWith) ? f.atWarWith.map(String) : [])],
     lastActiveRound: Math.max(0, int(f.lastActiveRound)),
     page: int(f.page) > 0 ? int(f.page) : null,
@@ -133,7 +133,7 @@ export function leakedNames(state, factionIds, playerText) {
 
 /* ---------------- Changes ---------------- */
 
-const FACTION_FIELDS = ["name", "category", "tier", "hold", "visible", "archived", "page", "img", "journalUuid", "itemUuid", "gmNotes"];
+const FACTION_FIELDS = ["name", "category", "tier", "hold", "visible", "archived", "favorite", "page", "img", "journalUuid", "itemUuid", "gmNotes"];
 const CLOCK_FIELDS = ["name", "playerName", "size", "value", "visible", "active", "repeating"];
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && k in o).map((k) => [k, o[k]]));
 
@@ -275,7 +275,7 @@ export const gmView = (state) => ({ ...clone(state), gm: true, showTier: true })
 export function playerView(state, { showTier = true } = {}) {
   const seen = new Set(state.factions.filter((f) => f.visible && !f.archived).map((f) => f.id));
   const factions = state.factions.filter((f) => seen.has(f.id)).map((f) => ({
-    id: f.id, name: f.name, category: f.category, status: f.status, img: f.img, page: f.page,
+    id: f.id, name: f.name, category: f.category, status: f.status, img: f.img, page: f.page, favorite: f.favorite,
     ...(showTier ? { tier: f.tier, hold: f.hold } : {}),
     // Wars with hidden factions are left out, so the effective hold can't give them away.
     atWarWith: f.atWarWith.filter((id) => seen.has(id)),

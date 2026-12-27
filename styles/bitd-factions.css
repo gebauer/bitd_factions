@@ -189,3 +189,16 @@
 .bitdf-info dt { font-weight: 700; color: var(--bf-ink); }
 .bitdf-info dd { margin: 0 0 6px; color: var(--bf-ink); }
 @container bitdf (max-width: 620px) { .bitdf-summary, .bitdf-rows li { grid-template-columns: 1fr; } }
+
+/* ---------- Quick filters ---------- */
+.bitdf-filters { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.bitdf-filters span { display: flex; flex-wrap: wrap; gap: 4px; }
+.bitdf .window-content .bitdf-filters button { min-height: 1.7em; padding: 0 .7em; border-radius: 1em; font-size: .92em; }
+.bitdf .window-content .bitdf-count { font-weight: 700; }
+
+/* ---------- Favourites ---------- */
+.bitdf-headrow { display: flex; align-items: center; gap: 6px; }
+.bitdf .window-content .bitdf-headrow .bitdf-head { flex: 1; min-width: 0; }
+.bitdf .window-content .bitdf-star { flex: none; padding: 0; min-height: 0; border: none; background: none; font-size: 1.5em; line-height: 1; color: var(--bf-soft); }
+.bitdf .window-content .bitdf-star.on { color: var(--bf-red); }
+.bitdf .window-content h1 .bitdf-star { font-size: 1em; }

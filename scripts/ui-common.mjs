@@ -109,6 +109,11 @@ export const toggleVisible = (ev, t) => {
   const f = getState().factions.find((x) => x.id === t.dataset.faction);
   return f && tryCommit("updateFaction", { id: f.id, patch: { visible: !f.visible } });
 };
+/** Campaign-wide star for the factions that matter most. */
+export const toggleFavorite = (ev, t) => {
+  const f = getState().factions.find((x) => x.id === t.dataset.faction);
+  return f && tryCommit("updateFaction", { id: f.id, patch: { favorite: !f.favorite } });
+};
 export async function changeStatus(ev, t) {
   try { await addEntry({ changes: [{ faction: t.dataset.faction, delta: Number(t.dataset.delta) }] }); }
   catch (err) { ui.notifications.error(`Fraktionen: ${err.message}`); }

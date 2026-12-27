@@ -4,7 +4,7 @@
  * clock.svg and rule links are HTML, and they contain numbers only.
  * ------------------------------------------------------------------ */
 import { CATEGORIES, CLOCK_SIZES, HOLDS, PAGES, SOURCES, holdLabel, signed, statusLabel, tierLabel } from "./data.mjs";
-import { effective, idleRounds, STATUS_MAX, STATUS_MIN, TIER_MAX } from "./rules.mjs";
+import { effective, idleRounds, isAtWar, STATUS_MAX, STATUS_MIN, TIER_MAX } from "./rules.mjs";
 
 /** Clock as SVG: filled segments start at the top and run clockwise. */
 export function clockSVG(size, value) {
@@ -36,7 +36,7 @@ function factionView(view, f) {
   const byId = new Map(view.factions.map((x) => [x.id, x]));
   const active = f.clocks.filter((c) => c.active !== false);
   const out = {
-    id: f.id, name: f.name, img: f.img, page: f.page, status: f.status,
+    id: f.id, name: f.name, img: f.img, page: f.page, status: f.status, favorite: f.favorite,
     statusText: signed(f.status), statusLabel: statusLabel(f.status),
     tone: f.status < 0 ? "bad" : f.status > 0 ? "good" : "zero",
     scale: scale(f.status), strength: strengthLabel(f),
@@ -65,19 +65,55 @@ export const SORTS = {
   tier: { label: "Tier", fn: (a, b) => strength(b) - strength(a) || byName(a, b) }
 };
 
-export function buildOverview(view, { search = "", sort = "name", showArchived = false } = {}) {
+/**
+ * Quick filters. Within "category" and "status" one match is enough; the groups
+ * and all marks are combined with "and". They only read the given view, so a
+ * player's filter can't hint at anything hidden.
+ */
+const almostFull = (c) => c.active !== false && c.value > 0 && c.size - c.value <= 2;
+export const FILTERS = [
+  ...CATEGORIES.map((c) => ({ id: `cat-${c.id}`, group: "category", label: c.label, test: (f) => f.category === c.id })),
+  { id: "bad", group: "status", label: "Status −", test: (f) => f.status < 0 },
+  { id: "zero", group: "status", label: "Status 0", test: (f) => f.status === 0 },
+  { id: "good", group: "status", label: "Status +", test: (f) => f.status > 0 },
+  { id: "favorite", group: "mark", label: "★ Favoriten", test: (f) => f.favorite },
+  { id: "war", group: "mark", label: "Im Krieg", test: (f) => isAtWar(f) },
+  { id: "clocks", group: "mark", label: "Mit Uhren", test: (f) => f.clocks.some((c) => c.active !== false) },
+  { id: "full", group: "mark", label: "Uhr fast voll", test: (f) => f.clocks.some(almostFull) },
+  { id: "hidden", group: "mark", label: "Verdeckt", gm: true, test: (f) => !f.visible },
+  { id: "idle", group: "mark", label: "Untätig (2+ Runden)", gm: true, test: (f, view) => idleRounds(view.round, f) >= 2 }
+];
+
+const usable = (view) => FILTERS.filter((x) => (view.gm || !x.gm) && (x.group !== "category" || view.factions.some(x.test)));
+
+/** Filter buttons for this view, in groups. */
+export function filterGroups(view, active) {
+  return ["category", "status", "mark"].map((g) => ({
+    buttons: usable(view).filter((x) => x.group === g).map((x) => ({ id: x.id, label: x.label, on: active.has(x.id) }))
+  })).filter((g) => g.buttons.length);
+}
+
+function passes(view, active) {
+  const on = usable(view).filter((x) => active.has(x.id));
+  const any = (g) => on.filter((x) => x.group === g);
+  const marks = any("mark"), either = [any("category"), any("status")].filter((l) => l.length);
+  return (f) => either.every((l) => l.some((x) => x.test(f, view))) && marks.every((x) => x.test(f, view));
+}
+
+export function buildOverview(view, { search = "", sort = "name", showArchived = false, filters = new Set() } = {}) {
   const q = search.trim().toLowerCase();
   const order = SORTS[sort === "tier" && !view.showTier ? "name" : sort] ?? SORTS.name;
   const list = view.factions
     .filter((f) => !f.archived || showArchived)
     .filter((f) => !q || f.name.toLowerCase().includes(q))
-    .sort(order.fn);
+    .filter(passes(view, filters))
+    .sort((a, b) => b.favorite - a.favorite || order.fn(a, b));   // favourites first within their category
   const groups = CATEGORIES
     .map((c) => ({ id: c.id, label: c.label, factions: list.filter((f) => f.category === c.id).map((f) => factionView(view, f)) }))
     .filter((g) => g.factions.length);
   const atWar = view.factions.filter((f) => !f.archived && f.status === STATUS_MIN).sort(byName);
   return {
-    gm: view.gm, round: view.round, groups, empty: !groups.length, searching: !!q,
+    gm: view.gm, round: view.round, groups, empty: !groups.length, searching: !!q || filters.size > 0, shown: list.length,
     crewWar: atWar.map((f) => f.name + (view.gm && !f.visible ? " (verdeckt)" : "")).join(", "),
     warPage: PAGES.status
   };

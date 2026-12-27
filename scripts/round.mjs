@@ -123,6 +123,7 @@ export function suggestFactions(state) {
     const reasons = [];
     let score = 0;
     const add = (n, text) => { score += n; reasons.push(text); };
+    if (f.favorite) add(2, "★ Favorit");
     if (f.status <= -2) add(3 - (f.status + 2), `Status ${signed(f.status)} (${statusLabel(f.status)})`);
     const active = f.clocks.filter((c) => c.active);
     const close = active.filter((c) => c.value > 0 && c.size - c.value <= 2);

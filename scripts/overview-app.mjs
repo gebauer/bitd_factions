@@ -5,8 +5,8 @@ import { getState, getView, preview, tryCommit } from "./store.mjs";
 import { linkByName } from "./compendium.mjs";
 import { openQuick } from "./quick-app.mjs";
 import { openRound, undoLastRound } from "./round-app.mjs";
-import { KeepState, bindClockRightClick, changeStatus, formDialog, tick, toggleVisible } from "./ui-common.mjs";
-import { SORTS, buildOverview } from "./views.mjs";
+import { KeepState, bindClockRightClick, changeStatus, formDialog, tick, toggleFavorite, toggleVisible } from "./ui-common.mjs";
+import { SORTS, buildOverview, filterGroups } from "./views.mjs";
 import { openDetail } from "./detail-app.mjs";
 import { openSetup } from "./setup-app.mjs";
 import { exportToFile, importDialog } from "./transfer-ui.mjs";
@@ -22,9 +22,11 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
     position: { width: 1120, height: 820 },
     actions: {
       open: (ev, t) => openDetail(t.dataset.faction),
-      tick, toggleVisible, changeStatus,
+      tick, toggleVisible, toggleFavorite, changeStatus,
       preview: () => preview.toggle(),
       archived: OverviewApp.#archived,
+      filter: OverviewApp.#filter,
+      clearFilters: OverviewApp.#clearFilters,
       add: OverviewApp.#add,
       exportData: () => exportToFile(),
       importData: () => importDialog(),
@@ -45,12 +47,14 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
   search = "";
   sort = "name";
   showArchived = false;
+  /** Ids of the active quick filters. */
+  filters = new Set();
 
   async _prepareContext() {
     const view = getView();
     const ctx = buildOverview(view, this);
     return {
-      ...ctx, search: this.search, showArchived: this.showArchived,
+      ...ctx, search: this.search, showArchived: this.showArchived, filterGroups: filterGroups(view, this.filters), filtered: this.filters.size > 0,
       isGM: game.user.isGM, hasDraft: view.gm && !!getState().draft, hasUndo: view.gm && !!getState().undo, preview: preview.on,
       needsSetup: game.user.isGM && !game.settings.get(MOD, "setupDone"),
       sorts: Object.entries(SORTS).filter(([id]) => id !== "tier" || view.showTier).map(([id, s]) => ({ id, label: s.label, selected: id === this.sort })),
@@ -77,6 +81,17 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
   _onClose(options) {
     super._onClose(options);
     Hooks.off(`${MOD}.changed`, this._hook);
+  }
+
+  static #filter(ev, t) {
+    const id = t.dataset.filter;
+    if (!this.filters.delete(id)) this.filters.add(id);
+    this.render();
+  }
+
+  static #clearFilters() {
+    this.filters.clear();
+    this.render();
   }
 
   static #archived() {

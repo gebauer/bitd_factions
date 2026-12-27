@@ -3,7 +3,7 @@ import { showOnBeamer } from "./beamer.mjs";
 import { itemInfo, listItems, openItem } from "./compendium.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { getPlayerView, getState, getView, tryCommit } from "./store.mjs";
-import { KeepState, addEntry, bindClockRightClick, changeStatus, confirmDialog, confirmLeaks, esc, formDialog, tick, toggleVisible } from "./ui-common.mjs";
+import { KeepState, addEntry, bindClockRightClick, changeStatus, confirmDialog, confirmLeaks, esc, formDialog, tick, toggleFavorite, toggleVisible } from "./ui-common.mjs";
 import { buildDetail } from "./views.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -16,7 +16,7 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
     window: { title: "Fraktion", icon: "fa-solid fa-book-open", resizable: true },
     position: { width: 760, height: 780 },
     actions: {
-      tick, toggleVisible, changeStatus,
+      tick, toggleVisible, toggleFavorite, changeStatus,
       addEntry: DetailApp.#addEntry,
       editEntry: DetailApp.#editEntry,
       removeEntry: DetailApp.#removeEntry,

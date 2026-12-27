@@ -4,7 +4,7 @@
 <header class="bitdf-title {{#if hidden}}hidden{{/if}}">
   {{#if img}}<img src="{{img}}" alt="">{{/if}}
   <div>
-    <h1>{{name}}</h1>
+    <h1>{{#if ../gm}}<button type="button" class="bitdf-star {{#if favorite}}on{{/if}}" data-action="toggleFavorite" data-faction="{{id}}" aria-pressed="{{#if favorite}}true{{else}}false{{/if}}" aria-label="Favorit" title="Favorit">{{#if favorite}}★{{else}}☆{{/if}}</button>{{else}}{{#if favorite}}<span class="bitdf-star on" title="Favorit">★</span>{{/if}}{{/if}} {{name}}</h1>
     <p>{{#if strength}}<span>Tier {{strength}}</span> {{{../rule.tier}}}{{/if}} {{{../rule.faction}}}</p>
     {{#if wars}}<p class="bitdf-wars">Im Krieg mit {{wars}}</p>{{/if}}
     {{#if ../gm}}<p class="bitdf-flags">{{#if hidden}}<b>Verdeckt</b>{{/if}}{{#if archived}}<b>Archiviert</b>{{/if}}<span>{{idleText}}</span></p>{{/if}}

@@ -57,7 +57,7 @@ function validate(data, errors, warnings) {
     if (f.id === undefined && !norm(f.name)) errors.push(`${where}: braucht „id“ oder „name“.`);
     id(f, where);
     type(f, ["name", "img", "journalUuid", "itemUuid", "gmNotes"], "string", "ein Text", where);
-    type(f, ["visible", "archived"], "boolean", "true oder false", where);
+    type(f, ["visible", "archived", "favorite"], "boolean", "true oder false", where);
     intIn(f, "tier", 0, TIER_MAX, where);
     intIn(f, "status", STATUS_MIN, STATUS_MAX, where);
     intIn(f, "lastActiveRound", 0, 100000, where);

@@ -40,3 +40,4 @@ To change a decision, add a new ADR and mark the old one as superseded. When the
 | [0027](0027-entries-and-status.md) | Editing the logbook doesn't change the status | Proposed (default) |
 | [0028](0028-compendium-links.md) | Link factions with compendium items | Proposed (default) |
 | [0029](0029-round-details.md) | Details of the faction round | Proposed (default) |
+| [0030](0030-favourites.md) | Favourites belong to the campaign | Proposed (default) |

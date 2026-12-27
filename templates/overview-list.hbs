@@ -1,23 +1,28 @@
 <div class="bitdf-list">
   {{#if preview}}<p class="bitdf-banner">Spieleransicht: genau das sehen Spieler und Beamer.</p>{{/if}}
+  {{#if searching}}{{#unless empty}}<p class="bitdf-count">{{shown}} Treffer</p>{{/unless}}{{/if}}
   {{#if crewWar}}
   <aside class="bitdf-war">
     <strong>Krieg mit {{crewWar}}</strong> {{{warRule}}}
     <span>+1 Heat bei jedem Score · Hold der Crew vorübergehend −1 · nur eine Downtime-Aktion pro SC</span>
   </aside>
   {{/if}}
-  {{#if empty}}<p class="bitdf-empty">{{#if searching}}Keine Fraktion passt zur Suche.{{else}}Noch keine Fraktionen bekannt.{{/if}}</p>{{/if}}
+  {{#if empty}}<p class="bitdf-empty">{{#if searching}}Keine Fraktion passt zu Suche und Filter.{{else}}Noch keine Fraktionen bekannt.{{/if}}</p>{{/if}}
   {{#each groups}}
   <section>
     <h2>{{label}}</h2>
     <ul class="bitdf-cards">
       {{#each factions}}
       <li class="bitdf-card {{tone}} {{#if hidden}}hidden{{/if}} {{#if archived}}archived{{/if}}">
+        <div class="bitdf-headrow">
+        {{#if ../../gm}}<button type="button" class="bitdf-star {{#if favorite}}on{{/if}}" data-action="toggleFavorite" data-faction="{{id}}" aria-pressed="{{#if favorite}}true{{else}}false{{/if}}" aria-label="{{name}} als Favorit" title="Favorit">{{#if favorite}}★{{else}}☆{{/if}}</button>
+        {{else}}{{#if favorite}}<span class="bitdf-star on" title="Favorit">★</span>{{/if}}{{/if}}
         <button type="button" class="bitdf-head" data-action="open" data-faction="{{id}}">
           {{#if img}}<img src="{{img}}" alt="">{{/if}}
           <span class="bitdf-name">{{name}}</span>
           {{#if strength}}<span class="bitdf-strength">{{strength}}</span>{{/if}}
         </button>
+        </div>
         <div class="bitdf-status">
           <span class="bitdf-num {{tone}}">{{statusText}}</span>
           <span class="bitdf-word">{{statusLabel}}</span>

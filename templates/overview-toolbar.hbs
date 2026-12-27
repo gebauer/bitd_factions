@@ -18,4 +18,8 @@
   {{#if needsSetup}}<button type="button" data-action="setup" class="strong">Einrichten</button>{{/if}}
   {{/unless}}
   {{/if}}
+  <div class="bitdf-filters" role="group" aria-label="Schnellfilter">
+    {{#each filterGroups}}<span>{{#each buttons}}<button type="button" data-action="filter" data-filter="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span>{{/each}}
+    {{#if filtered}}<button type="button" data-action="clearFilters">✕ Filter löschen</button>{{/if}}
+  </div>
 </header>
