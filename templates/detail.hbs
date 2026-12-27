@@ -1,7 +1,7 @@
 <div class="bitdf-page">
 {{#if missing}}<p class="bitdf-empty">Diese Fraktion ist nicht verfügbar.</p>{{else}}
 {{#with faction}}
-<header class="bitdf-title {{#if hidden}}hidden{{/if}}">
+<header class="bitdf-title {{#if hidden}}is-hidden{{/if}}">
   {{#if img}}<img src="{{img}}" alt="">{{/if}}
   <div>
     <h1>{{#if ../gm}}<button type="button" class="bitdf-star {{#if favorite}}on{{/if}}" data-action="toggleFavorite" data-faction="{{id}}" aria-pressed="{{#if favorite}}true{{else}}false{{/if}}" aria-label="Favorit" title="Favorit">{{#if favorite}}★{{else}}☆{{/if}}</button>{{else}}{{#if favorite}}<span class="bitdf-star on" title="Favorit">★</span>{{/if}}{{/if}} {{name}}</h1>
@@ -28,7 +28,7 @@
 <h2>Uhren {{{../rule.clocks}}}</h2>
 <ul class="bitdf-clocks large">
   {{#each clocks}}
-  <li class="{{#if ../../gm}}{{#unless visible}}secret{{/unless}}{{/if}}">
+  <li class="{{#if ../../gm}}{{#unless visible}}is-secret{{/unless}}{{/if}}">
     {{#if ../../gm}}<button type="button" class="bitdf-tick" data-action="tick" data-faction="{{../id}}" data-clock="{{id}}" title="Klick +1, Rechtsklick −1" aria-label="{{name}} {{label}}, plus 1">{{{svg}}}</button>{{else}}{{{svg}}}{{/if}}
     <span>{{name}} <b>{{label}}</b>{{#if full}} <em>voll</em>{{/if}}{{#if ../../gm}}{{#unless visible}} <small>geheim</small>{{/unless}}{{#if playerName}} <i>(für Spieler: {{playerName}})</i>{{/if}}{{/if}}</span>
   </li>
@@ -112,7 +112,7 @@
 {{#if log}}
 <ol class="bitdf-log">
   {{#each log}}
-  <li class="{{#if secret}}secret{{/if}}">
+  <li class="{{#if secret}}is-secret{{/if}}">
     <div class="bitdf-when"><b>{{when}}</b>{{#if round}} <span>{{round}}</span>{{/if}} <span>{{source}}</span></div>
     {{#if change}}<div class="bitdf-change {{tone}}">{{change}}</div>{{/if}}
     <div class="bitdf-entry">

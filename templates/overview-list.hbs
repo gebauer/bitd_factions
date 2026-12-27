@@ -13,7 +13,7 @@
     <h2>{{label}}</h2>
     <ul class="bitdf-cards">
       {{#each factions}}
-      <li class="bitdf-card {{tone}} {{#if hidden}}hidden{{/if}} {{#if archived}}archived{{/if}}">
+      <li class="bitdf-card {{tone}} {{#if hidden}}is-hidden{{/if}} {{#if archived}}is-archived{{/if}}">
         <div class="bitdf-headrow">
         {{#if ../../gm}}<button type="button" class="bitdf-star {{#if favorite}}on{{/if}}" data-action="toggleFavorite" data-faction="{{id}}" aria-pressed="{{#if favorite}}true{{else}}false{{/if}}" aria-label="{{name}} als Favorit" title="Favorit">{{#if favorite}}★{{else}}☆{{/if}}</button>
         {{else}}{{#if favorite}}<span class="bitdf-star on" title="Favorit">★</span>{{/if}}{{/if}}
@@ -32,7 +32,7 @@
         {{#if clocks}}
         <ul class="bitdf-clocks">
           {{#each clocks}}
-          <li class="{{#if ../../../gm}}{{#unless visible}}secret{{/unless}}{{/if}}">
+          <li class="{{#if ../../../gm}}{{#unless visible}}is-secret{{/unless}}{{/if}}">
             {{#if ../../../gm}}
             <button type="button" class="bitdf-tick" data-action="tick" data-faction="{{../id}}" data-clock="{{id}}" title="Klick +1, Rechtsklick −1" aria-label="{{name}} {{label}}, plus 1">{{{svg}}}</button>
             {{else}}{{{svg}}}{{/if}}

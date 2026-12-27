@@ -75,6 +75,8 @@
 .bitdf-steps i.current { background: var(--bf-ink); color: var(--bf-paper); border-color: var(--bf-ink); transform: scale(1.15); }
 .bitdf-steps i.current.bad { background: var(--bf-red); border-color: var(--bf-red); }
 
+/* State classes start with "is-": Foundry hides everything with the class "hidden". */
+
 /* ---------- Overview ---------- */
 .bitdf-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bf-paper-2); border-bottom: 2px solid var(--bf-ink); }
 .bitdf-toolbar input[type=search] { flex: 1 1 200px; width: auto; }
@@ -90,8 +92,8 @@
 .bitdf-empty { font-style: italic; padding: 12px 0; }
 .bitdf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 12px; padding-top: 10px !important; }
 .bitdf-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: #fbfaf5; border: 1px solid var(--bf-line); }
-.bitdf-card.hidden { border: 2px dashed var(--bf-soft); background: var(--bf-paper-2); }
-.bitdf-card.archived { opacity: .75; }
+.bitdf-card.is-hidden { border: 2px dashed var(--bf-soft); background: var(--bf-paper-2); }
+.bitdf-card.is-archived { opacity: .75; }
 .bitdf .window-content .bitdf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-variant-numeric: lining-nums; width: 100%; padding: 0; text-align: left; background: none; border: none; white-space: normal; }
 .bitdf-head img { width: 2.6em; height: 2.6em; object-fit: cover; border: none; flex: none; }
 .bitdf-name { flex: 1 0 auto; max-width: 100%; font: 700 1.25em/1.15 var(--bf-display); }
@@ -103,7 +105,7 @@
 .bitdf-clocks li > :is(svg, .bitdf-tick) { width: 2.4em; height: 2.4em; flex: none; }
 .bitdf .window-content .bitdf-tick { padding: 0; min-height: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
 .bitdf-clocks em { color: var(--bf-red); font-weight: 700; }
-.bitdf-clocks li.secret { color: var(--bf-soft); }
+.bitdf-clocks li.is-secret { color: var(--bf-soft); }
 .bitdf-clocks li small { font-size: .85em; border: 1px dashed var(--bf-soft); padding: 0 .3em; }
 .bitdf .bitdf-clocks.large { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 12px; }
 .bitdf-clocks.large li > :is(svg, .bitdf-tick) { width: 4.2em; height: 4.2em; }
@@ -138,7 +140,7 @@
 .bitdf-buttons :is(input[type=text], select) { flex: 1 1 8em; width: auto; }
 .bitdf-chip { display: inline-flex; align-items: center; gap: 6px; margin: 2px 6px 6px 0; }
 .bitdf-log li { display: grid; grid-template-columns: 9em 6em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bf-line); }
-.bitdf-log li.secret { border-left: 4px dashed var(--bf-soft); padding-left: 10px; }
+.bitdf-log li.is-secret { border-left: 4px dashed var(--bf-soft); padding-left: 10px; }
 .bitdf-when span { display: block; font-size: .9em; color: var(--bf-soft); }
 .bitdf-change { font: 700 1.25em var(--bf-display); white-space: nowrap; }
 .bitdf-change.bad { color: var(--bf-red); }

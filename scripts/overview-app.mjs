@@ -110,6 +110,12 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
     if (!data) return;
     const id = await tryCommit("addFaction", { data });
     if (!id) return;
+    // Make sure the new faction isn't filtered out of the list.
+    this.search = "";
+    this.filters.clear();
+    const box = this.element?.querySelector("[name=search]");
+    if (box) box.value = "";
+    if (this.rendered) this.render();
     await linkByName().catch((err) => console.warn(`${MOD} |`, err));
     openDetail(id);
   }
