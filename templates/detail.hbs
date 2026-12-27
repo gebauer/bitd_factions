@@ -1,0 +1,125 @@
+<div class="bitdf-page">
+{{#if missing}}<p class="bitdf-empty">Diese Fraktion ist nicht verfügbar.</p>{{else}}
+{{#with faction}}
+<header class="bitdf-title {{#if hidden}}hidden{{/if}}">
+  {{#if img}}<img src="{{img}}" alt="">{{/if}}
+  <div>
+    <h1>{{name}}</h1>
+    <p>{{#if strength}}<span>Tier {{strength}}</span> {{{../rule.tier}}}{{/if}} {{{../rule.faction}}}</p>
+    {{#if wars}}<p class="bitdf-wars">Im Krieg mit {{wars}}</p>{{/if}}
+    {{#if ../gm}}<p class="bitdf-flags">{{#if hidden}}<b>Verdeckt</b>{{/if}}{{#if archived}}<b>Archiviert</b>{{/if}}<span>{{idleText}}</span></p>{{/if}}
+  </div>
+</header>
+<section class="bitdf-status large">
+  <span class="bitdf-num {{tone}}">{{statusText}}</span>
+  <span class="bitdf-word">{{statusLabel}} {{{../rule.status}}}</span>
+  <span class="bitdf-steps">{{#each scale}}<i class="{{tone}} {{#if current}}current{{/if}}" title="{{label}}">{{text}}</i>{{/each}}</span>
+  {{#if ../gm}}
+  <span class="bitdf-buttons">
+    <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="-1" {{#unless canDown}}disabled{{/unless}}>−1</button>
+    <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="1" {{#unless canUp}}disabled{{/unless}}>+1</button>
+    <button type="button" data-action="toggleVisible" data-faction="{{id}}">{{#if hidden}}Aufdecken{{else}}Verdecken{{/if}}</button>
+  </span>
+  {{/if}}
+</section>
+{{#if crewWar}}<p class="bitdf-war"><strong>Krieg mit der Crew:</strong> +1 Heat bei jedem Score · Hold der Crew vorübergehend −1 · nur eine Downtime-Aktion pro SC</p>{{/if}}
+{{#if clocks}}
+<h2>Uhren {{{../rule.clocks}}}</h2>
+<ul class="bitdf-clocks large">
+  {{#each clocks}}
+  <li class="{{#if ../../gm}}{{#unless visible}}secret{{/unless}}{{/if}}">
+    {{#if ../../gm}}<button type="button" class="bitdf-tick" data-action="tick" data-faction="{{../id}}" data-clock="{{id}}" title="Klick +1, Rechtsklick −1" aria-label="{{name}} {{label}}, plus 1">{{{svg}}}</button>{{else}}{{{svg}}}{{/if}}
+    <span>{{name}} <b>{{label}}</b>{{#if full}} <em>voll</em>{{/if}}{{#if ../../gm}}{{#unless visible}} <small>geheim</small>{{/unless}}{{#if playerName}} <i>(für Spieler: {{playerName}})</i>{{/if}}{{/if}}</span>
+  </li>
+  {{/each}}
+</ul>
+{{/if}}
+{{/with}}
+
+{{#if gm}}
+{{#with edit}}
+<details data-key="edit">
+  <summary>Fraktion bearbeiten</summary>
+  <div class="bitdf-form">
+    <label>Name <input type="text" data-field="name" data-faction="{{id}}" value="{{name}}" maxlength="200"></label>
+    <label>Kategorie <select data-field="category" data-faction="{{id}}">{{#each categories}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>Tier (Grundwert) <select data-field="tier" data-faction="{{id}}">{{#each tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>Hold (Grundwert) <select data-field="hold" data-faction="{{id}}">{{#each holds}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>Regelbuchseite <input type="number" min="1" data-field="page" data-faction="{{id}}" value="{{page}}"></label>
+    <label>Bild (Pfad) <input type="text" data-field="img" data-faction="{{id}}" value="{{img}}"></label>
+    <label>Journal (UUID) <input type="text" data-field="journalUuid" data-faction="{{id}}" value="{{journalUuid}}"></label>
+    {{#if journalUuid}}<button type="button" data-action="openJournal">Journal öffnen</button>{{/if}}
+    <label class="bitdf-check"><input type="checkbox" data-field="archived" data-faction="{{id}}" {{#if archived}}checked{{/if}}> Archiviert (für Spieler unsichtbar)</label>
+    <div class="wide">
+      <span class="bitdf-label">Kriege mit anderen Fraktionen</span>
+      {{#each wars}}<span class="bitdf-chip">{{name}} <button type="button" data-action="endWar" data-faction="{{../id}}" data-enemy="{{id}}" aria-label="Krieg mit {{name}} beenden">✕</button></span>{{/each}}
+      <span class="bitdf-buttons"><select name="enemy" aria-label="Kriegsgegner"><option value="">– Gegner wählen –</option>{{#each enemies}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+      <button type="button" data-action="addWar">Krieg erklären</button></span>
+    </div>
+  </div>
+</details>
+<details data-key="clocks">
+  <summary>Uhren bearbeiten</summary>
+  {{#each clocks}}
+  <fieldset class="bitdf-form">
+    <legend>{{label}}{{#if timesFilled}} · {{timesFilled}}× gefüllt{{/if}}</legend>
+    <label>Name <input type="text" data-field="name" data-faction="{{../id}}" data-clock="{{id}}" value="{{name}}" maxlength="200"></label>
+    <label>Name für Spieler <input type="text" data-field="playerName" data-faction="{{../id}}" data-clock="{{id}}" value="{{playerName}}" placeholder="wie oben" maxlength="200"></label>
+    <label>Segmente <select data-field="size" data-faction="{{../id}}" data-clock="{{id}}">{{#each sizes}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{n}}</option>{{/each}}</select></label>
+    <div class="bitdf-checks">
+      <label class="bitdf-check"><input type="checkbox" data-field="visible" data-faction="{{../id}}" data-clock="{{id}}" {{#if visible}}checked{{/if}}> Spieler sehen sie</label>
+      <label class="bitdf-check"><input type="checkbox" data-field="active" data-faction="{{../id}}" data-clock="{{id}}" {{#if active}}checked{{/if}}> Aktiv</label>
+      <label class="bitdf-check"><input type="checkbox" data-field="repeating" data-faction="{{../id}}" data-clock="{{id}}" {{#if repeating}}checked{{/if}}> Wiederkehrend</label>
+    </div>
+    <span class="bitdf-buttons wide">
+      {{#if canReset}}<button type="button" data-action="resetClock" data-faction="{{../id}}" data-clock="{{id}}">Zurücksetzen</button>{{/if}}
+      <button type="button" data-action="removeClock" data-faction="{{../id}}" data-clock="{{id}}">Uhr löschen</button>
+    </span>
+  </fieldset>
+  {{/each}}
+  <div class="bitdf-buttons" data-keep>
+    <input type="text" name="clockName" placeholder="Neue Uhr" aria-label="Name der neuen Uhr" maxlength="200">
+    <select name="clockSize" aria-label="Segmente">{{#each ../newSizes}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{n}}</option>{{/each}}</select>
+    <button type="button" data-action="addClock">Uhr anlegen</button>
+  </div>
+</details>
+<label class="bitdf-notes">Notizen (nur SL) <textarea rows="3" data-field="gmNotes" data-faction="{{id}}">{{gmNotes}}</textarea></label>
+{{/with}}
+<details data-key="entry">
+  <summary>Neuer Eintrag</summary>
+  <div class="bitdf-form" data-keep>
+    <label>Status <select name="delta">{{#each deltas}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>Datum im Spiel <input type="text" name="date" placeholder="optional" maxlength="200"></label>
+    <label class="wide">Gerücht (Spieler) <textarea name="playerText" rows="2"></textarea></label>
+    <label class="wide">Notiz (nur SL) <textarea name="gmNote" rows="2"></textarea></label>
+    <label class="bitdf-check"><input type="checkbox" name="playerVisible" checked> Für Spieler sichtbar (bei Statusänderung immer)</label>
+    <button type="button" data-action="addEntry" class="strong">Eintragen</button>
+  </div>
+</details>
+{{/if}}
+
+<h2>Logbuch</h2>
+{{#if log}}
+<ol class="bitdf-log">
+  {{#each log}}
+  <li class="{{#if secret}}secret{{/if}}">
+    <div class="bitdf-when"><b>{{when}}</b>{{#if round}} <span>{{round}}</span>{{/if}} <span>{{source}}</span></div>
+    {{#if change}}<div class="bitdf-change {{tone}}">{{change}}</div>{{/if}}
+    <div class="bitdf-entry">
+      {{#if text}}<p class="{{#unless rumour}}unknown{{/unless}}">{{text}}</p>{{/if}}
+      {{#if others}}<p class="bitdf-others">Auch beteiligt: {{others}}</p>{{/if}}
+      {{#if gmNote}}<p class="bitdf-gmnote"><b>SL:</b> {{gmNote}}</p>{{/if}}
+      {{#if ../gm}}
+      <div class="bitdf-buttons">
+        {{#if secret}}<small>Spieler sehen das nicht</small>{{/if}}
+        <button type="button" data-action="editEntry" data-entry="{{id}}">Bearbeiten</button>
+        <button type="button" data-action="removeEntry" data-entry="{{id}}">Löschen</button>
+      </div>
+      {{/if}}
+    </div>
+  </li>
+  {{/each}}
+</ol>
+{{else}}<p class="bitdf-empty">Noch keine Einträge.</p>{{/if}}
+{{/if}}
+</div>

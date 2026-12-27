@@ -1,0 +1,162 @@
+/* ==========================================================
+ * BitD Fraktionen. Gleiche Bildsprache wie bitd-score.
+ * Schriften: Alegreya / Alegreya SC / Oswald (OFL, im Modul).
+ * ========================================================== */
+@font-face { font-family: "BF Alegreya"; font-weight: 400; src: url("../fonts/alegreya-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "BF Alegreya"; font-weight: 400; font-style: italic; src: url("../fonts/alegreya-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "BF Alegreya"; font-weight: 700; src: url("../fonts/alegreya-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "BF Alegreya"; font-weight: 800; src: url("../fonts/alegreya-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "BF Alegreya SC"; font-weight: 700; src: url("../fonts/alegreya-sc-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "BF Oswald"; font-weight: 600; src: url("../fonts/oswald-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "BF Oswald"; font-weight: 700; src: url("../fonts/oswald-latin-700-normal.woff2") format("woff2"); }
+
+.bitdf {
+  --bf-display: "BF Oswald", sans-serif;
+  --bf-serif: "BF Alegreya", Georgia, serif;
+  --bf-sc: "BF Alegreya SC", Georgia, serif;
+  --bf-paper: #f2efe6;
+  --bf-paper-2: #e9e5da;
+  --bf-ink: #1c1c1c;
+  --bf-soft: #4a4741;
+  --bf-line: #9d9a92;
+  --bf-red: #8a1c14;
+  /* Neutralise Foundry's dark theme on the light paper */
+  color-scheme: light;
+  --color-text-primary: var(--bf-ink); --color-text-secondary: #3d3a35; --color-text-subtle: #55524b;
+  --color-text-emphatic: var(--bf-ink); --color-form-label: var(--bf-ink); --color-form-label-hover: var(--bf-ink);
+  --color-form-hint: #55524b; --color-border: var(--bf-line); --color-fieldset-border: var(--bf-line);
+  --input-background-color: #fff; --input-text-color: var(--bf-ink); --input-border-color: var(--bf-line); --input-placeholder-color: #6f6b63;
+  --button-background-color: #fff; --button-text-color: var(--bf-ink); --button-border-color: var(--bf-line);
+  --button-hover-background-color: var(--bf-paper); --button-hover-text-color: var(--bf-ink); --button-hover-border-color: var(--bf-ink);
+}
+.bitdf .window-content { container: bitdf / inline-size; background: var(--bf-paper); color: var(--bf-ink); font-family: var(--bf-serif); font-variant-numeric: lining-nums; padding: 0; }
+.bitdf.dialog .window-content { padding: 14px 16px; }
+.bitdf .window-content > * { font-size: 16px; }
+.bitdf .window-content :is(h1, h2, h4, legend, label, p, li, summary) { color: var(--bf-ink); text-shadow: none; }
+.bitdf .window-content :is(p, ul, ol, h1, h2, h4) { margin: 0; }
+.bitdf .window-content :is(ul, ol) { list-style: none; padding: 0; }
+.bitdf .window-content li { margin: 0; }
+.bitdf .window-content :is(input:not([type=checkbox]), select, textarea) { font: 400 1em var(--bf-serif); background: #fff; color: var(--bf-ink); border: 1px solid var(--bf-line); border-radius: 3px; }
+.bitdf .window-content :is(input:not([type=checkbox]), select) { height: 2.1em; }
+.bitdf .window-content textarea { resize: vertical; padding: 6px 8px; line-height: 1.35; }
+.bitdf .window-content button { width: auto; height: auto; min-height: 2em; flex: none; margin: 0; padding: .2em .7em; line-height: 1.3;
+  font: 400 1em var(--bf-serif); color: var(--bf-ink); background: #fff; border: 1px solid var(--bf-line); border-radius: 3px; }
+.bitdf .window-content button:hover:not(:disabled) { border-color: var(--bf-ink); box-shadow: none; }
+.bitdf .window-content button:disabled { color: #6f6b63; background: #ebe7dc; }
+.bitdf .window-content button:is(.on, .strong) { background: var(--bf-ink); color: var(--bf-paper); border-color: var(--bf-ink); }
+.bitdf .window-content :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--bf-red); outline-offset: 1px; }
+.bitdf .bitdf-rule-link { color: var(--bf-red); font: 700 .9rem var(--bf-serif); white-space: nowrap; cursor: pointer; }
+.bitdf h2 { font: 700 1.25em var(--bf-display); text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid var(--bf-ink); }
+
+/* ---------- Clock ---------- */
+.bitdf-clock { display: block; width: 100%; height: 100%; overflow: visible; }
+.bitdf-clock path { stroke: var(--bf-ink); stroke-width: 2.5; stroke-linejoin: round; }
+.bitdf-clock .on { fill: var(--bf-ink); stroke: var(--bf-paper); }
+.bitdf-clock .off { fill: #fff; }
+.bitdf-clock circle { fill: none; stroke: var(--bf-ink); stroke-width: 5; }
+
+/* ---------- Status ---------- */
+.bitdf-status { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; }
+.bitdf-num { min-width: 1.9em; text-align: center; padding: 0 .25em; font: 700 1.5em/1.35 var(--bf-display); background: var(--bf-paper-2); color: var(--bf-ink); border: 2px solid var(--bf-ink); }
+.bitdf-num.good { background: var(--bf-ink); color: var(--bf-paper); }
+.bitdf-num.bad { background: var(--bf-red); color: #fff; border-color: var(--bf-red); }
+.bitdf-word { font-weight: 700; font-size: 1.1em; }
+.bitdf-scale { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.bitdf-scale i { width: .6em; height: .6em; border: 1px solid var(--bf-soft); }
+.bitdf-scale i.zero { border-radius: 50%; }
+.bitdf-scale i.current { width: .9em; height: 1.3em; border-radius: 0; background: var(--bf-ink); border-color: var(--bf-ink); }
+.bitdf-scale i.current.bad { background: var(--bf-red); border-color: var(--bf-red); }
+.bitdf-steps { display: flex; }
+.bitdf-steps i { min-width: 2.2em; padding: .15em 0; text-align: center; font: 600 1em var(--bf-display); color: var(--bf-soft); border: 1px solid var(--bf-line); margin-left: -1px; }
+.bitdf-steps i.current { background: var(--bf-ink); color: var(--bf-paper); border-color: var(--bf-ink); transform: scale(1.15); }
+.bitdf-steps i.current.bad { background: var(--bf-red); border-color: var(--bf-red); }
+
+/* ---------- Overview ---------- */
+.bitdf-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bf-paper-2); border-bottom: 2px solid var(--bf-ink); }
+.bitdf-toolbar input[type=search] { flex: 1 1 200px; width: auto; }
+.bitdf-toolbar label { display: flex; align-items: center; gap: 6px; }
+.bitdf-toolbar select { width: auto; }
+.bitdf-list { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+.bitdf-list > * { flex: none; }
+.bitdf-banner { padding: 6px 12px; background: var(--bf-ink); }
+.bitdf .window-content .bitdf-banner { color: var(--bf-paper); }
+.bitdf-war { padding: 8px 12px; background: #efe3df; border: 2px solid var(--bf-red); }
+.bitdf-war strong { color: var(--bf-red); }
+.bitdf-war span { display: block; }
+.bitdf-empty { font-style: italic; padding: 12px 0; }
+.bitdf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 12px; padding-top: 10px !important; }
+.bitdf-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: #fbfaf5; border: 1px solid var(--bf-line); }
+.bitdf-card.hidden { border: 2px dashed var(--bf-soft); background: var(--bf-paper-2); }
+.bitdf-card.archived { opacity: .75; }
+.bitdf .window-content .bitdf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-variant-numeric: lining-nums; width: 100%; padding: 0; text-align: left; background: none; border: none; white-space: normal; }
+.bitdf-head img { width: 2.6em; height: 2.6em; object-fit: cover; border: none; flex: none; }
+.bitdf-name { flex: 1 0 auto; max-width: 100%; font: 700 1.25em/1.15 var(--bf-display); }
+.bitdf-head:hover .bitdf-name { color: var(--bf-red); text-decoration: underline; }
+.bitdf-strength { font: 700 1em var(--bf-sc); text-align: right; }
+.bitdf .window-content .bitdf-wars { color: var(--bf-red); font-weight: 700; }
+.bitdf .bitdf-clocks { display: flex; flex-direction: column; gap: 6px; }
+.bitdf-clocks li { display: flex; align-items: center; gap: 8px; line-height: 1.2; }
+.bitdf-clocks li > :is(svg, .bitdf-tick) { width: 2.4em; height: 2.4em; flex: none; }
+.bitdf .window-content .bitdf-tick { padding: 0; min-height: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
+.bitdf-clocks em { color: var(--bf-red); font-weight: 700; }
+.bitdf-clocks li.secret { color: var(--bf-soft); }
+.bitdf-clocks li small { font-size: .85em; border: 1px dashed var(--bf-soft); padding: 0 .3em; }
+.bitdf .bitdf-clocks.large { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 12px; }
+.bitdf-clocks.large li > :is(svg, .bitdf-tick) { width: 4.2em; height: 4.2em; }
+.bitdf-card footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--bf-line); }
+.bitdf-flags { display: flex; flex-wrap: wrap; gap: 6px; font-size: .9em; }
+.bitdf-card .bitdf-flags { flex: 1; }
+.bitdf-flags b { padding: 0 .4em; border: 1px solid var(--bf-ink); }
+.bitdf-flags b.alert { border-color: var(--bf-red); color: var(--bf-red); }
+
+/* ---------- Detail ---------- */
+.bitdf-page { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.bitdf-page > * { flex: none; }
+.bitdf-title { display: flex; gap: 14px; align-items: center; }
+.bitdf-title img { width: 90px; height: 90px; object-fit: cover; border: none; }
+.bitdf-title h1 { font: 700 2.1em/1.1 var(--bf-display); border: none; }
+.bitdf-page details { border: 1px solid var(--bf-line); background: var(--bf-paper-2); padding: 8px 12px; }
+.bitdf-page details[open] > summary { margin-bottom: 10px; }
+.bitdf-page summary { font: 600 1.05em var(--bf-display); cursor: pointer; }
+.bitdf-page fieldset { border: 1px solid var(--bf-line); margin: 0 0 10px; padding: 8px 10px; }
+.bitdf-page legend { font: 700 1em var(--bf-display); padding: 0 6px; }
+.bitdf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 10px; align-items: end; }
+.bitdf-form .wide { grid-column: 1 / -1; }
+:is(.bitdf-form, .bitdf-dialog) label:not(.bitdf-check), .bitdf-notes, .bitdf-label { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+.bitdf-dialog { display: flex; flex-direction: column; gap: 10px; }
+.bitdf-dialog .bitdf-code { font-family: monospace !important; }
+.bitdf-dialog .bitdf-errors li { color: var(--bf-red); }
+.bitdf-dialog ul { max-height: 240px; overflow-y: auto; }
+.bitdf-hint { font-style: italic; }
+.bitdf-check { display: flex; align-items: center; gap: 6px; }
+.bitdf-checks { display: flex; flex-direction: column; }
+.bitdf-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bitdf-buttons :is(input[type=text], select) { flex: 1 1 8em; width: auto; }
+.bitdf-chip { display: inline-flex; align-items: center; gap: 6px; margin: 2px 6px 6px 0; }
+.bitdf-log li { display: grid; grid-template-columns: 9em 6em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bf-line); }
+.bitdf-log li.secret { border-left: 4px dashed var(--bf-soft); padding-left: 10px; }
+.bitdf-when span { display: block; font-size: .9em; color: var(--bf-soft); }
+.bitdf-change { font: 700 1.25em var(--bf-display); white-space: nowrap; }
+.bitdf-change.bad { color: var(--bf-red); }
+.bitdf-entry { grid-column: 3; display: flex; flex-direction: column; gap: 6px; white-space: normal; }
+.bitdf-entry p { white-space: pre-line; }
+.bitdf-entry .unknown, .bitdf-others { font-style: italic; }
+.bitdf-gmnote { background: var(--bf-paper-2); padding: 4px 8px; }
+
+/* ---------- First run ---------- */
+.bitdf-setup-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.bitdf-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.bitdf-scroll fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: 4px 12px; border: 1px solid var(--bf-line); margin: 0 0 12px; padding: 8px 12px; }
+.bitdf-scroll legend { font: 700 1.05em var(--bf-display); padding: 0 6px; }
+
+.bitdf-open { flex: 1 0 100%; }
+
+/* ---------- Projector: a large window gets large type ---------- */
+@container bitdf (min-width: 1500px) {
+  .bitdf .window-content > * { font-size: 23px; }
+  .bitdf-cards { gap: 18px; }
+}
+@container bitdf (max-width: 620px) {
+  .bitdf-log li { grid-template-columns: 1fr; gap: 4px; }
+  .bitdf-entry { grid-column: 1; }
+}

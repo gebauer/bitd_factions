@@ -224,7 +224,7 @@ export function applyOp(state, op, args, env) {
   if (!Object.hasOwn(OPS, op)) throw new Error(`Unbekannte Änderung: ${op}`);
   const next = clone(state);
   const result = OPS[op](next, args ?? {}, env);
-  return { state: next, result };
+  return { state: next, result: result ?? null };   // never undefined: that means "failed" to the windows
 }
 
 /* ---------------- Views ---------------- */

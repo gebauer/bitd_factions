@@ -1,0 +1,15 @@
+<div class="bitdf-setup-body">
+  <p>Welche Fraktionen kennt die Crew schon? Sie werden mit ihrem Status für die Spieler sichtbar. Uhren bleiben geheim. Beides lässt sich später jederzeit ändern.</p>
+  <div class="bitdf-scroll">
+    {{#each groups}}
+    <fieldset><legend>{{label}}</legend>
+      {{#each factions}}<label class="bitdf-check"><input type="checkbox" value="{{id}}" {{#if checked}}checked{{/if}}> {{name}}</label>{{/each}}
+    </fieldset>
+    {{/each}}
+  </div>
+  <footer class="bitdf-buttons">
+    <button type="button" data-action="all">Alle</button>
+    <button type="button" data-action="none">Keine</button>
+    <button type="button" data-action="apply" class="strong">Übernehmen</button>
+  </footer>
+</div>

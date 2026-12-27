@@ -1,0 +1,55 @@
+<div class="bitdf-list">
+  {{#if preview}}<p class="bitdf-banner">Spieleransicht: genau das sehen Spieler und Beamer.</p>{{/if}}
+  {{#if crewWar}}
+  <aside class="bitdf-war">
+    <strong>Krieg mit {{crewWar}}</strong> {{{warRule}}}
+    <span>+1 Heat bei jedem Score · Hold der Crew vorübergehend −1 · nur eine Downtime-Aktion pro SC</span>
+  </aside>
+  {{/if}}
+  {{#if empty}}<p class="bitdf-empty">{{#if searching}}Keine Fraktion passt zur Suche.{{else}}Noch keine Fraktionen bekannt.{{/if}}</p>{{/if}}
+  {{#each groups}}
+  <section>
+    <h2>{{label}}</h2>
+    <ul class="bitdf-cards">
+      {{#each factions}}
+      <li class="bitdf-card {{tone}} {{#if hidden}}hidden{{/if}} {{#if archived}}archived{{/if}}">
+        <button type="button" class="bitdf-head" data-action="open" data-faction="{{id}}">
+          {{#if img}}<img src="{{img}}" alt="">{{/if}}
+          <span class="bitdf-name">{{name}}</span>
+          {{#if strength}}<span class="bitdf-strength">{{strength}}</span>{{/if}}
+        </button>
+        <div class="bitdf-status">
+          <span class="bitdf-num {{tone}}">{{statusText}}</span>
+          <span class="bitdf-word">{{statusLabel}}</span>
+          <span class="bitdf-scale" aria-hidden="true">{{#each scale}}<i class="{{tone}} {{#if current}}current{{/if}}" title="{{text}} {{label}}"></i>{{/each}}</span>
+        </div>
+        {{#if wars}}<p class="bitdf-wars">Im Krieg mit {{wars}}</p>{{/if}}
+        {{#if clocks}}
+        <ul class="bitdf-clocks">
+          {{#each clocks}}
+          <li class="{{#if ../../../gm}}{{#unless visible}}secret{{/unless}}{{/if}}">
+            {{#if ../../../gm}}
+            <button type="button" class="bitdf-tick" data-action="tick" data-faction="{{../id}}" data-clock="{{id}}" title="Klick +1, Rechtsklick −1" aria-label="{{name}} {{label}}, plus 1">{{{svg}}}</button>
+            {{else}}{{{svg}}}{{/if}}
+            <span>{{name}} <b>{{label}}</b>{{#if full}} <em>voll</em>{{/if}}{{#if ../../../gm}}{{#unless visible}} <small>geheim</small>{{/unless}}{{/if}}</span>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+        {{#if ../../gm}}
+        <footer>
+          <span class="bitdf-flags">
+            {{#if hidden}}<b>Verdeckt</b>{{/if}}{{#if unseen}}<b class="alert">Statusänderung noch unbekannt</b>{{/if}}{{#if archived}}<b>Archiviert</b>{{/if}}
+            <span>{{idleText}}</span>
+          </span>
+          <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="-1" {{#unless canDown}}disabled{{/unless}} aria-label="Status von {{name}} −1">−1</button>
+          <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="1" {{#unless canUp}}disabled{{/unless}} aria-label="Status von {{name}} +1">+1</button>
+          <button type="button" data-action="toggleVisible" data-faction="{{id}}">{{#if hidden}}Aufdecken{{else}}Verdecken{{/if}}</button>
+        </footer>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/each}}
+</div>

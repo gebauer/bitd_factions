@@ -1,0 +1,16 @@
+<header class="bitdf-toolbar">
+  <input type="search" name="search" value="{{search}}" placeholder="Fraktion suchen" aria-label="Fraktion suchen">
+  <label>Sortieren
+    <select name="sort">{{#each sorts}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  {{#if isGM}}
+  <button type="button" data-action="preview" class="{{#if preview}}on{{/if}}" aria-pressed="{{#if preview}}true{{else}}false{{/if}}"><i class="fa-solid fa-eye"></i> Spieleransicht</button>
+  {{#unless preview}}
+  <button type="button" data-action="archived" class="{{#if showArchived}}on{{/if}}" aria-pressed="{{#if showArchived}}true{{else}}false{{/if}}">Archiv zeigen</button>
+  <button type="button" data-action="add"><i class="fa-solid fa-plus"></i> Fraktion</button>
+  <button type="button" data-action="importData">Import</button>
+  <button type="button" data-action="exportData">Export</button>
+  {{#if needsSetup}}<button type="button" data-action="setup" class="strong">Einrichten</button>{{/if}}
+  {{/unless}}
+  {{/if}}
+</header>

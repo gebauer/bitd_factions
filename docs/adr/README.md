@@ -35,3 +35,6 @@ To change a decision, add a new ADR and mark the old one as superseded. When the
 | [0022](0022-core-rules.md) | Core rules only | Accepted |
 | [0023](0023-tier-hold-for-players.md) | Do players see Tier and hold? | Accepted |
 | [0024](0024-initially-visible.md) | Which factions are visible at the start? | Accepted |
+| [0025](0025-first-run-hidden.md) | Book factions start hidden until the first-run dialog is confirmed | Proposed (default) |
+| [0026](0026-player-view-omissions.md) | What else the player view leaves out | Proposed (default) |
+| [0027](0027-entries-and-status.md) | Editing the logbook doesn't change the status | Proposed (default) |
