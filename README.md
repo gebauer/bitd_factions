@@ -26,7 +26,7 @@ https://github.com/gebauer/bitd_factions/releases/latest/download/module.json
 |---|---|
 | Tier und Hold für Spieler | Ob Spieler Tier und Hold aufgedeckter Fraktionen sehen (Standard: ja) |
 | Beamer-Benutzer | Wo „Auf Beamer zeigen“ das Fenster öffnet. Leer: Einstellung aus dem Score-Wizard |
-| Regelbuch: UUID der PDF-Seite | Für 📖-Links. Leer: Einstellung aus dem Score-Wizard |
+| Regelbuch: UUID | Für 📖-Links: UUID des Journals mit dem PDF oder der PDF-Seite darin. Leer: Einstellung aus dem Score-Wizard |
 | Regelbuch: Seitenversatz | PDF-Seite = gedruckte Seite + Versatz; nur mit eigener UUID |
 | Regelbuch öffnen in | Foundry oder neuer Browser-Tab |
 

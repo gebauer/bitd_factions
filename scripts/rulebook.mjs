@@ -23,10 +23,25 @@ export function ruleLink(page) {
   return `<a class="bitdf-rule-link" data-rule-page="${n}" data-tooltip="Regelbuch S. ${n}">📖 S. ${n}</a>`;
 }
 
+/** Accepts a bare UUID or a pasted "@UUID[…]{…}" link. */
+export function cleanUuid(text) {
+  const s = String(text ?? "").trim();
+  return s.match(/^@UUID\[([^\]]+)\]/)?.[1] ?? s;
+}
+
+/** The PDF page behind the setting: the page itself, or the first PDF page of a whole journal. */
+export function pdfPage(doc) {
+  if (doc?.documentName !== "JournalEntry") return doc ?? null;
+  const pages = [...doc.pages].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  return pages.find((p) => p.type === "pdf") ?? pages.find((p) => p.src || p.system?.src) ?? null;
+}
+
 async function openRulebook(printed) {
   const { uuid, offset } = config();
-  const page = uuid ? await fromUuid(uuid).catch(() => null) : null;
-  if (!page) return ui.notifications.warn("Fraktionen: Regelbuch nicht gefunden – „Regelbuch: UUID der PDF-Seite“ in den Einstellungen prüfen.");
+  const doc = uuid ? await fromUuid(cleanUuid(uuid)).catch(() => null) : null;
+  const page = pdfPage(doc);
+  if (doc && !page) return ui.notifications.warn(`Fraktionen: Im Journal „${doc.name}“ gibt es keine PDF-Seite.`);
+  if (!page) return ui.notifications.warn("Fraktionen: Regelbuch nicht gefunden – „Regelbuch: UUID“ in den Einstellungen prüfen.");
   const n = printed + offset;
   const src = page.src ?? page.system?.src ?? "";
   if (game.settings.get(MOD, "rulebookOpen") === "tab" || page.type !== "pdf") {

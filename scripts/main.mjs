@@ -22,8 +22,8 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true, onChange: invalidate
   });
   reg("rulebookUuid", {
-    name: "Regelbuch: UUID der PDF-Seite",
-    hint: "UUID der PDF-Journalseite. Leer: Die Einstellung aus dem Score-Wizard (bitd-score) wird verwendet, falls er aktiv ist; sonst gibt es keine 📖-Links.",
+    name: "Regelbuch: UUID",
+    hint: "UUID des Journals mit dem PDF oder der PDF-Seite darin. Leer: Die Einstellung aus dem Score-Wizard (bitd-score) wird verwendet, falls er aktiv ist; sonst gibt es keine 📖-Links.",
     scope: "world", config: true, type: String, default: "", onChange: invalidate
   });
   reg("rulebookOffset", {
