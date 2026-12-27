@@ -29,8 +29,11 @@
   --button-background-color: #fff; --button-text-color: var(--bf-ink); --button-border-color: var(--bf-line);
   --button-hover-background-color: var(--bf-paper); --button-hover-text-color: var(--bf-ink); --button-hover-border-color: var(--bf-ink);
 }
-.bitdf .window-content { container: bitdf / inline-size; background: var(--bf-paper); color: var(--bf-ink); font-family: var(--bf-serif); font-variant-numeric: lining-nums; padding: 0; }
-.bitdf.dialog .window-content { padding: 14px 16px; }
+/* Only the module's own windows, which have a fixed width. In a dialog of automatic width this would collapse the content to nothing. */
+:is(.bitdf-overview, .bitdf-detail, .bitdf-round, .bitdf-quick, .bitdf-setup) > .window-content { container: bitdf / inline-size; }
+.bitdf .window-content { background: var(--bf-paper); color: var(--bf-ink); font-family: var(--bf-serif); font-variant-numeric: lining-nums; padding: 0; }
+.bitdf.bitdf-dlg { min-width: min(340px, 90vw); }
+.bitdf.bitdf-dlg .window-content { padding: 14px 16px; }
 .bitdf .window-content > * { font-size: 16px; }
 .bitdf .window-content :is(h1, h2, h4, legend, label, p, li, summary) { color: var(--bf-ink); text-shadow: none; }
 .bitdf .window-content :is(p, ul, ol, h1, h2, h4) { margin: 0; }

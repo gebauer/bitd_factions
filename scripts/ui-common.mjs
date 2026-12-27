@@ -14,13 +14,13 @@ export function content(html) {
 }
 
 export const confirmDialog = (title, html, { yes = "Ja", no = "Abbrechen" } = {}) => DialogV2.confirm({
-  classes: ["bitdf"], window: { title }, content: content(html), rejectClose: false, modal: true,
+  classes: ["bitdf", "bitdf-dlg"], window: { title }, position: { width: 480 }, content: content(html), rejectClose: false, modal: true,
   yes: { label: yes, default: false }, no: { label: no, default: true }
 });
 
 /** Form dialog. Resolves to read(form.elements), or null if it was closed. */
 export const formDialog = (title, html, read, { ok = "Speichern", width = 480 } = {}) => DialogV2.prompt({
-  classes: ["bitdf"], window: { title }, position: { width }, content: content(html), rejectClose: false, modal: true,
+  classes: ["bitdf", "bitdf-dlg"], window: { title }, position: { width }, content: content(html), rejectClose: false, modal: true,
   ok: { label: ok, callback: (ev, button) => read(button.form.elements) }
 });
 
@@ -30,7 +30,7 @@ export async function askReveal(ids) {
   if (!hidden.length) return;
   const rows = hidden.map((f) => `<label class="bitdf-check"><input type="checkbox" name="reveal" value="${esc(f.id)}" ${hidden.length === 1 ? "checked" : ""}> ${esc(f.name)}</label>`).join("");
   const picked = await DialogV2.wait({
-    classes: ["bitdf"], window: { title: "Fraktion jetzt aufdecken?" }, rejectClose: false, modal: true,
+    classes: ["bitdf", "bitdf-dlg"], window: { title: "Fraktion jetzt aufdecken?" }, position: { width: 480 }, rejectClose: false, modal: true,
     content: content(`<p>Der Status einer verdeckten Fraktion hat sich geändert. Beim Aufdecken sehen die Spieler Status und bisherige Einträge.</p>${rows}`),
     buttons: [
       { action: "yes", label: "Aufdecken", callback: (ev, button) => [...button.form.querySelectorAll("[name=reveal]:checked")].map((i) => i.value) },
