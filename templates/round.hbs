@@ -23,35 +23,38 @@
 {{/each}}
 {{/if}}
 
-{{#if maneuver}}
-<h2>Was tun sie? {{{rule}}}</h2>
-<p>Ein bis zwei Manöver je Fraktion.</p>
+{{#if play}}
+<h2>Runde {{nextRound}} {{{rule}}}</h2>
+<p><b>{{doneCount}} von {{total}} erledigt.</b> Alles ist optional. Geschrieben wird erst nach der Zusammenfassung.</p>
 {{#each factions}}
-<section class="bitdf-block">
-  <button type="button" class="bitdf-head" data-action="open" data-faction="{{id}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span class="bitdf-name">{{name}}</span><span class="bitdf-strength">{{strength}} · Status {{status}}</span></button>
-  <div class="bitdf-choices">{{#each maneuverList}}<button type="button" data-action="maneuver" data-faction="{{../id}}" data-value="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>
-  <label class="bitdf-label">Eigenes Manöver oder Einzelheiten <input type="text" data-field="maneuverText" data-faction="{{id}}" value="{{maneuverText}}"></label>
-  {{#if tooMany}}<p class="bitdf-hint">Das sind mehr als zwei.</p>{{/if}}
-</section>
-{{/each}}
-{{/if}}
+<section class="bitdf-block bitdf-play {{#if open}}is-open{{/if}} {{#if done}}is-done{{/if}}" data-card="{{id}}">
+  <button type="button" class="bitdf-head" data-action="card" data-faction="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">
+    {{#if img}}<img src="{{img}}" alt="">{{/if}}
+    <span class="bitdf-name">{{#if done}}✓ {{/if}}{{name}}{{#if hidden}} <small>verdeckt</small>{{/if}}{{#if other}} <small>betroffen</small>{{/if}}</span>
+    <span class="bitdf-strength">{{strength}} · Status {{status}}</span>
+    <span class="bitdf-line">{{#if open}}{{idle}}{{else}}{{line}}{{/if}}</span>
+  </button>
+  {{#if open}}
+  {{#unless other}}
+  <h3>Was tun sie?</h3>
+  <div class="bitdf-choices">{{#each maneuverList}}<button type="button" data-action="maneuver" data-faction="{{../id}}" data-value="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" {{#if off}}disabled title="Höchstens zwei Manöver"{{/if}}>{{label}}</button>{{/each}}</div>
+  <label class="bitdf-label">Einzelheiten <input type="text" data-field="maneuverText" data-faction="{{id}}" value="{{maneuverText}}"></label>
 
-{{#if clocks}}
-<h2>Uhren {{{rule}}}</h2>
-<p>Die Würfe sind geheim und erscheinen nicht im Chat.</p>
-{{#each factions}}
-<section class="bitdf-block">
-  <button type="button" class="bitdf-head" data-action="open" data-faction="{{id}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span class="bitdf-name">{{name}}</span><span class="bitdf-strength">{{strength}}</span></button>
+  <h3>Wie weit bringt sie das? {{{../fortuneRule}}}</h3>
   {{#if idleHint}}<p class="bitdf-hint">{{idleHint}}</p>{{/if}}
   {{#each clocks}}
-  <div class="bitdf-roll">
+  <div class="bitdf-roll" data-row="{{id}}">
     <span class="bitdf-face">{{{svg}}}</span>
     <div>
-      <p><b>{{name}}</b> {{from}}{{#if changed}} → {{now}}{{/if}}/{{size}}{{#if full}} <em>voll</em>{{/if}}</p>
       <div class="bitdf-buttons">
-        <label class="bitdf-check">Tier {{../basePool}}, Würfel ± <input type="number" name="mod" data-clock="{{id}}" min="-6" max="6" value="{{mod}}"></label>
-        <label class="bitdf-check">Anzahl Würfe <input type="number" name="many" data-clock="{{id}}" min="1" max="10" value="{{many}}"></label>
-        <button type="button" class="strong" data-action="roll" data-faction="{{../id}}" data-clock="{{id}}">Würfeln</button> <small>{{diceText}}</small>
+        <button type="button" data-action="nudge" data-faction="{{../id}}" data-clock="{{id}}" data-delta="-1" aria-label="{{name}}: ein Segment weniger" {{#if empty}}disabled{{/if}}>−</button>
+        <button type="button" data-action="nudge" data-faction="{{../id}}" data-clock="{{id}}" data-delta="1" aria-label="{{name}}: ein Segment mehr" {{#if full}}disabled{{/if}}>+</button>
+        <span><b>{{name}}</b> {{from}}{{#if changed}} → {{now}}{{/if}}/{{size}}{{#if full}} <em>voll</em>{{/if}}</span>
+        {{#if full}}{{#if repeating}}<button type="button" data-action="reset" data-faction="{{../id}}" data-clock="{{id}}" class="{{#if resetOn}}on{{/if}}" aria-pressed="{{#if resetOn}}true{{else}}false{{/if}}">Zurücksetzen</button>{{/if}}{{/if}}
+      </div>
+      <div class="bitdf-buttons">
+        <button type="button" data-action="roll" data-faction="{{../id}}" data-clock="{{id}}">Würfeln</button>
+        <label class="bitdf-check">Tier {{../basePool}}, Würfel ± <input type="number" name="mod" data-clock="{{id}}" min="-6" max="6" value="{{mod}}"></label> <small>{{diceText}}</small>
       </div>
       {{#each rolls}}
       <div class="bitdf-buttons bitdf-result"><span>{{dice}}</span><b>{{result}}</b><label class="bitdf-check">Ticks <input type="number" min="0" max="12" value="{{ticks}}" data-faction="{{../../id}}" data-roll="{{id}}"></label><small>Vorschlag {{suggested}}</small>
@@ -59,59 +62,55 @@
       {{/each}}
     </div>
   </div>
-  {{else}}<p class="bitdf-empty">Keine aktive Uhr. Eine neue legst du nach Klick auf den Namen an.</p>{{/each}}
-</section>
-{{/each}}
-{{/if}}
+  {{else}}<p class="bitdf-hint">Keine aktive Uhr. Eine neue legst du über „Fraktion öffnen“ an.</p>{{/each}}
+  {{/unless}}
 
-{{#if outcome}}
-<h2>Folgen {{{rule}}}</h2>
-{{#each factions}}
-<section class="bitdf-block">
-  <button type="button" class="bitdf-head" data-action="open" data-faction="{{id}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span class="bitdf-name">{{name}}{{#if hidden}} <small>verdeckt</small>{{/if}}</span><span class="bitdf-strength">{{strength}} · Status {{status}}</span></button>
-  {{#each clocks}}{{#if full}}
-  <p class="bitdf-war"><strong>Uhr voll:</strong> {{name}} {{#if repeating}}<button type="button" data-action="reset" data-faction="{{../id}}" data-clock="{{id}}" class="{{#if resetOn}}on{{/if}}" aria-pressed="{{#if resetOn}}true{{else}}false{{/if}}">Zurücksetzen</button>{{/if}}</p>
-  {{/if}}{{/each}}
+  <h3>Was hört die Crew?</h3>
   <div class="bitdf-form">
-    <label>Tier <select data-field="tier" data-faction="{{id}}">{{#each tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-    <label>Hold <select data-field="hold" data-faction="{{id}}">{{#each holds}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-    <button type="button" data-action="weaken" data-faction="{{id}}">Hold verringern</button>
-    <label>Status mit der Crew <select data-field="delta" data-faction="{{id}}">{{#each deltas}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label class="wide">Gerücht <textarea rows="2" data-field="rumour" data-faction="{{id}}">{{rumour}}</textarea></label>
+    <label>Quelle <input type="text" data-field="from" data-faction="{{id}}" value="{{from}}" maxlength="200"></label>
+    <label class="bitdf-check"><input type="checkbox" data-field="secret" data-faction="{{id}}" {{#if secret}}checked{{/if}}> bleibt geheim</label>
   </div>
-  {{#if hidden}}<label class="bitdf-check"><input type="checkbox" data-field="reveal" data-faction="{{id}}" {{#if reveal}}checked{{/if}}> Fraktion beim Abschluss aufdecken</label>{{/if}}
+
+  <details data-details="{{id}}" {{#if outcomes}}open{{/if}}>
+    <summary>Weitere Folgen: Tier, Hold, Status, Krieg, Notiz</summary>
+    <div class="bitdf-form">
+      <label>Tier <select data-field="tier" data-faction="{{id}}">{{#each tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Hold <select data-field="hold" data-faction="{{id}}">{{#each holds}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <button type="button" data-action="weaken" data-faction="{{id}}">Hold verringern</button>
+      <label>Status mit der Crew <select data-field="delta" data-faction="{{id}}">{{#each deltas}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label class="wide">Notiz (nur SL) <textarea rows="2" data-field="gmNote" data-faction="{{id}}">{{gmNote}}</textarea></label>
+    </div>
+    {{#if hidden}}<label class="bitdf-check"><input type="checkbox" data-field="reveal" data-faction="{{id}}" {{#if reveal}}checked{{/if}}> Fraktion beim Abschluss aufdecken</label>{{/if}}
+    <div class="bitdf-buttons">
+      {{#each wars}}<span class="bitdf-chip">Krieg mit {{name}}{{#if fresh}} (neu){{/if}} <button type="button" data-action="toggleWar" data-faction="{{../id}}" data-enemy="{{id}}" data-on="false">Beenden</button></span>{{/each}}
+      {{#each ended}}<span class="bitdf-chip"><s>Krieg mit {{name}}</s> <button type="button" data-action="toggleWar" data-faction="{{../id}}" data-enemy="{{id}}" data-on="true">Doch nicht</button></span>{{/each}}
+    </div>
+    <div class="bitdf-buttons"><select name="enemy" data-faction="{{id}}" aria-label="Kriegsgegner"><option value="">– neuer Kriegsgegner –</option>{{#each enemies}}<option value="{{id}}">{{name}}</option>{{/each}}</select><button type="button" data-action="addWar" data-faction="{{id}}">Krieg beginnen</button></div>
+  </details>
+
   <div class="bitdf-buttons">
-    {{#each wars}}<span class="bitdf-chip">Krieg mit {{name}}{{#if fresh}} (neu){{/if}} <button type="button" data-action="toggleWar" data-faction="{{../id}}" data-enemy="{{id}}" data-on="false">Beenden</button></span>{{/each}}
-    {{#each ended}}<span class="bitdf-chip"><s>Krieg mit {{name}}</s> <button type="button" data-action="toggleWar" data-faction="{{../id}}" data-enemy="{{id}}" data-on="true">Doch nicht</button></span>{{/each}}
+    <button type="button" data-action="open" data-faction="{{id}}">Fraktion öffnen</button>
+    {{#if other}}<button type="button" data-action="removeOther" data-faction="{{id}}">Aus der Runde nehmen</button>{{/if}}
+    <span class="grow"></span>
+    <button type="button" class="strong" data-action="done" data-faction="{{id}}">Erledigt</button>
   </div>
-  <div class="bitdf-buttons"><select name="enemy" data-faction="{{id}}" aria-label="Kriegsgegner"><option value="">– neuer Kriegsgegner –</option>{{#each enemies}}<option value="{{id}}">{{name}}</option>{{/each}}</select><button type="button" data-action="addWar" data-faction="{{id}}">Krieg beginnen</button>
-  {{#if other}}<button type="button" data-action="removeOther" data-faction="{{id}}">Aus der Liste nehmen</button>{{/if}}</div>
+  {{/if}}
 </section>
 {{/each}}
 <div class="bitdf-buttons"><select name="other" aria-label="Weitere betroffene Fraktion"><option value="">– weitere betroffene Fraktion –</option>{{#each others}}<option value="{{id}}">{{name}}</option>{{/each}}</select><button type="button" data-action="addOther">Hinzufügen</button></div>
 {{/if}}
 
-{{#if rumours}}
-<h2>Was hört die Crew? {{{rule}}}</h2>
-<label class="bitdf-label">Datum im Spiel <input type="text" name="date" value="{{date}}" placeholder="optional" maxlength="200"></label>
-{{#each factions}}
-<section class="bitdf-block">
-  <h3>{{name}}{{#if hidden}} <small>verdeckt</small>{{/if}}</h3>
-  <div class="bitdf-form">
-    <label class="wide">Gerücht (leer = bleibt privat) <textarea rows="2" data-field="rumour" data-faction="{{id}}">{{rumour}}</textarea></label>
-    <label>Von wem? <input type="text" data-field="from" data-faction="{{id}}" value="{{from}}" maxlength="200"></label>
-    <label class="wide">Notiz (nur SL) <textarea rows="2" data-field="gmNote" data-faction="{{id}}">{{gmNote}}</textarea></label>
-  </div>
-</section>
-{{/each}}
-{{/if}}
-
 {{#if finish}}
-<h2>Abschluss von Runde {{nextRound}}</h2>
-{{#if leaks}}<div class="bitdf-war"><strong>Gerüchte nennen verdeckte Fraktionen:</strong><ul>{{#each leaks}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+<h2>Zusammenfassung von Runde {{nextRound}}</h2>
+{{#if undone}}<p class="bitdf-hint">Noch nicht als erledigt markiert: {{undone}}</p>{{/if}}
+{{#if full}}<div class="bitdf-war bitdf-full"><strong>Volle Uhren</strong><ul>{{#each full}}<li><b>{{faction}}:</b> {{name}} {{size}}/{{size}} {{#if repeating}}<button type="button" data-action="reset" data-faction="{{factionId}}" data-clock="{{id}}" class="{{#if resetOn}}on{{/if}}" aria-pressed="{{#if resetOn}}true{{else}}false{{/if}}">Zurücksetzen</button>{{/if}}</li>{{/each}}</ul></div>{{/if}}
+{{#if leaks}}<div class="bitdf-war bitdf-leaks"><strong>Gerüchte nennen verdeckte Fraktionen:</strong><ul>{{#each leaks}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+<label class="bitdf-label">Datum im Spiel <input type="text" name="date" value="{{date}}" placeholder="optional" maxlength="200"></label>
 {{#with summary}}
 <div class="bitdf-summary">
-  <section><h3>Spieler sehen</h3><ul>{{#each players}}<li>{{this}}</li>{{else}}<li>Nichts.</li>{{/each}}</ul></section>
-  <section><h3>Nur SL</h3><ul>{{#each gmOnly}}<li>{{this}}</li>{{else}}<li>Nichts.</li>{{/each}}</ul></section>
+  <section><h3>Spieler sehen</h3><ul>{{#each players}}<li class="{{#if full}}is-full{{/if}}">{{text}}</li>{{else}}<li>Nichts.</li>{{/each}}</ul></section>
+  <section><h3>Nur SL</h3><ul>{{#each gmOnly}}<li class="{{#if full}}is-full{{/if}}">{{text}}</li>{{else}}<li>Nichts.</li>{{/each}}</ul></section>
 </div>
 {{else}}<p class="bitdf-empty">Noch keine Fraktion gewählt.</p>{{/with}}
 {{/if}}

@@ -1,6 +1,6 @@
 # ADR-0013: The faction round is guided and private
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0031](0031-round-cards.md)
 - **Date:** 2026-12-27
 
 ## Context

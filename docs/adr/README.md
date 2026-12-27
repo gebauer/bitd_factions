@@ -23,7 +23,7 @@ To change a decision, add a new ADR and mark the old one as superseded. When the
 | [0010](0010-idle-counter.md) | Faction round counter | Accepted |
 | [0011](0011-overview-logbook.md) | Overview with logbook | Accepted |
 | [0012](0012-public-text-private-note.md) | Player text and private note in each log entry | Proposed (default) |
-| [0013](0013-private-round.md) | The faction round is guided and private | Accepted |
+| [0013](0013-private-round.md) | The faction round is guided and private | Superseded by [0031](0031-round-cards.md) |
 | [0014](0014-suggest-only.md) | Suggest, never decide | Proposed (default) |
 | [0015](0015-calculated-war-effects.md) | Calculate war effects | Proposed (default) |
 | [0016](0016-quick-entry.md) | Quick entry after a score | Proposed (default) |
@@ -41,3 +41,4 @@ To change a decision, add a new ADR and mark the old one as superseded. When the
 | [0028](0028-compendium-links.md) | Link factions with compendium items | Proposed (default) |
 | [0029](0029-round-details.md) | Details of the faction round | Proposed (default) |
 | [0030](0030-favourites.md) | Favourites belong to the campaign | Proposed (default) |
+| [0031](0031-round-cards.md) | One card per faction in the faction round | Accepted |

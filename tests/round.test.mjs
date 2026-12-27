@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applyOp, changedSinceRound, playerView, roundSummary } from "../scripts/model.mjs";
-import { suggestFactions } from "../scripts/round.mjs";
+import { FULL, cardLine, fullClocks, normalizeDraft, plannedValue, suggestFactions } from "../scripts/round.mjs";
 import { idleRounds } from "../scripts/rules.mjs";
 import { env, fac, run, seeded } from "./helpers.mjs";
 
@@ -93,4 +93,62 @@ test("compendium items are linked by name without overwriting anything", () => {
   assert.deepEqual([fac(s, "the-path-of-echoes").itemUuid, fac(s, "the-path-of-echoes").img], ["U1", "a.png"]);
   assert.deepEqual([fac(s, "the-hive").itemUuid, fac(s, "the-hive").img], ["U2", "eigen.png"]);
   assert.ok(!JSON.stringify(playerView(run(s, ["updateFaction", { id: "the-hive", patch: { visible: true } }]))).includes("U2"));
+});
+
+test("clocks move by hand, with or without a roll, and stay within their size", () => {
+  const val = (s) => plannedValue(s.draft.parts["the-lost"], fac(s, "the-lost").clocks[0]);
+  const by = (delta) => d("nudge", { ...lost, delta });
+  let s = run(base(), d("start"), d("pick", { id: "the-lost" }), by(1), by(1));
+  assert.equal(val(s), 2);
+  s = run(s, d("roll", { ...lost, pool: 1, dice: [6] }));
+  assert.equal(val(s), 4);
+  s = run(s, by(-1));
+  assert.equal(val(s), 4 - 1);
+  s = run(s, d("unroll", { id: "the-lost", rollId: s.draft.parts["the-lost"].rolls[0].id }), by(-1), by(-1), by(-1), by(1));
+  assert.equal(val(s), 1);
+  assert.equal(fac(s, "the-lost").clocks[0].value, 0);
+  assert.equal(fac(run(s, ["finishRound"]), "the-lost").clocks[0].value, 1);
+});
+
+test("a secret rumour never reaches the players", () => {
+  const s = run(planned(), d("set", { id: "the-crows", field: "secret", value: true }));
+  assert.ok(!roundSummary(s, env).players.join().includes("Unruhe"));
+  assert.ok(roundSummary(s, env).gmOnly.join().includes("Bleibt geheim: Unruhe"));
+  const after = run(s, ["finishRound"]);
+  assert.ok(!JSON.stringify(playerView(after)).includes("Unruhe"));
+  assert.equal(after.log.filter((e) => e.factionIds.includes("the-crows")).length, 1);
+});
+
+test("one card is open at a time; done opens the next; a third manoeuvre is refused", () => {
+  let s = run(planned(), d("close"), d("step", { value: 1 }));
+  assert.equal(s.draft.open, "the-crows");
+  s = run(s, d("done", { id: "the-crows" }));
+  assert.equal(s.draft.open, "the-lost");
+  s = run(s, d("open", { id: "the-crows" }), d("done", { id: "the-crows" }), d("done", { id: "the-lost" }), d("done", { id: "the-hive" }), d("done", { id: "gondoliers" }));
+  assert.equal(s.draft.open, null);
+  s = run(s, d("maneuver", { id: "the-crows", value: "info" }));
+  assert.throws(() => run(s, d("maneuver", { id: "the-crows", value: "goal" })), /Höchstens zwei/);
+});
+
+test("the closed card sums up the plan in one line", () => {
+  const s = run(base(), d("start"), d("pick", { id: "the-lost" }), d("maneuver", { id: "the-lost", value: "info" }), d("nudge", { ...lost, delta: 2 }),
+    d("set", { id: "the-lost", field: "rumour", value: "Es brodelt" }), d("set", { id: "the-lost", field: "from", value: "Tesslyn" }));
+  assert.equal(cardLine(s, s.draft, "the-lost"), `Informationen sammeln · ${fac(s, "the-lost").clocks[0].name} 0 → 2 · Gerücht: Tesslyn`);
+});
+
+test("full clocks are marked, also when they are reset", () => {
+  const s = planned();
+  assert.deepEqual(fullClocks(s, s.draft).map((c) => [c.factionId, c.resetOn]), [["the-lost", true]]);
+  assert.ok(roundSummary(s, env).gmOnly.some((x) => x.includes("zurückgesetzt") && x.endsWith(FULL)));
+  assert.ok(roundSummary(run(s, d("reset", lost)), env).gmOnly.some((x) => x.includes("0 → 4/4") && x.endsWith(FULL)));
+});
+
+test("a draft from the six-step version continues on the cards", () => {
+  const s = planned();
+  for (const [old, now] of [[0, 0], [1, 1], [4, 1], [5, 2]]) {
+    const { open, ...rest } = s.draft;
+    const parts = Object.fromEntries(Object.entries(rest.parts).map(([k, { adjust, secret, done, ...p }]) => [k, p]));
+    const n = normalizeDraft({ ...s, draft: { ...rest, parts, step: old } });
+    assert.deepEqual([n.step, n.parts["the-crows"].rumour, n.parts["the-lost"].rolls.length], [now, "Unruhe", 1]);
+  }
 });

@@ -179,6 +179,11 @@
 .bitdf-picks img { width: 2.6em; height: 2.6em; border: none; flex: none; }
 .bitdf-picks button[data-action=pick].on::after { content: "✓"; margin-left: auto; font-weight: 800; }
 .bitdf-block { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; background: #fbfaf5; border: 1px solid var(--bf-line); }
+.bitdf-play.is-open { border: 2px solid var(--bf-ink); }
+.bitdf-play.is-done:not(.is-open) { background: var(--bf-paper-2); }
+.bitdf-play .bitdf-line { flex: 1 0 100%; color: var(--bf-soft); overflow-wrap: anywhere; }
+.bitdf-buttons > .grow { flex: 1; }
+.bitdf .window-content .bitdf-summary li.is-full, .bitdf-full b { color: var(--bf-red); font-weight: 700; }
 .bitdf-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .bitdf-roll { display: flex; gap: 12px; align-items: flex-start; }
 .bitdf-roll > div { display: flex; flex-direction: column; gap: 6px; flex: 1; }

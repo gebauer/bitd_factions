@@ -1,7 +1,7 @@
 import { MOD, HOLDS, PAGES, signed, tierLabel } from "./data.mjs";
 import { openDetail } from "./detail-app.mjs";
 import { changedSinceRound, gmView, leakedNames, roundSummary } from "./model.mjs";
-import { MANEUVERS, STEPS, normalizeDraft, plannedValue, suggestFactions } from "./round.mjs";
+import { FULL, MANEUVERS, MAX_MANEUVERS, STEPS, cardLine, fullClocks, normalizeDraft, plannedValue, suggestFactions } from "./round.mjs";
 import { diceToRoll, effective, evaluateRoll, idleRounds, reduceHold } from "./rules.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { env, getState, tryCommit } from "./store.mjs";
@@ -12,7 +12,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const change = (action, args = {}) => tryCommit("draft", { action, ...args });
 const viewOptions = () => ({ showTier: game.settings.get(MOD, "showTier") });
 
-/** Private, guided faction round (ADR-0013). All input is stored in the draft. */
+/** Private faction round with one card per faction (ADR-0031). All input is stored in the draft. */
 export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: `${MOD}-round`,
@@ -27,7 +27,10 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       filter: RoundApp.#filter,
       clearFilters: RoundApp.#clearFilters,
       maneuver: (ev, t) => change("maneuver", { id: t.dataset.faction, value: t.dataset.value }),
+      card: (ev, t) => (t.getAttribute("aria-expanded") === "true" ? change("close") : change("open", { id: t.dataset.faction })),
+      done: (ev, t) => change("done", { id: t.dataset.faction }),
       open: (ev, t) => openDetail(t.dataset.faction),
+      nudge: (ev, t) => change("nudge", { id: t.dataset.faction, clockId: t.dataset.clock, delta: Number(t.dataset.delta) }),
       roll: RoundApp.#roll,
       unroll: (ev, t) => change("unroll", { id: t.dataset.faction, rollId: t.dataset.roll }),
       reset: (ev, t) => change("reset", { id: t.dataset.faction, clockId: t.dataset.clock }),
@@ -46,9 +49,8 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
     main: { template: `modules/${MOD}/templates/round.hbs`, scrollable: [""] }
   };
 
-  /** Extra dice for the next roll and number of rolls, by clock. Not worth storing. */
+  /** Extra dice for the next roll, by clock. Not worth storing. */
   mods = {};
-  counts = {};
   /** Search and quick filters of step 1. */
   search = "";
   filters = new Set();
@@ -61,7 +63,7 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       date: d.date, nextRound: state.round + 1, [step.id]: true, count: d.picks.length,
       steps: STEPS.map((s, i) => ({ ...s, i, n: i + 1, active: i === d.step, done: i < d.step })),
       prev: d.step - 1, next: d.step + 1, hasPrev: d.step > 0, hasNext: d.step < STEPS.length - 1,
-      canGo: d.picks.length > 0, rule: ruleLink(step.id === "clocks" ? PAGES.fortune : step.id === "outcome" ? PAGES.hold : PAGES.downtime)
+      canGo: d.picks.length > 0, rule: ruleLink(PAGES.downtime)
     };
     if (step.id === "pick") {
       const all = suggestFactions(state).map((s) => {
@@ -89,37 +91,52 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       return ctx;
     }
     if (step.id === "finish") {
-      if (d.picks.length) ctx.summary = roundSummary(state, env, viewOptions());
+      if (d.picks.length) {
+        const mark = (rows) => rows.map((text) => ({ text, full: text.endsWith(FULL) }));
+        const { players, gmOnly } = roundSummary(state, env, viewOptions());
+        ctx.summary = { players: mark(players), gmOnly: mark(gmOnly) };
+      }
+      ctx.full = fullClocks(state, d);
+      ctx.undone = [...d.picks, ...d.others].filter((id) => !d.parts[id].done).map((id) => byId.get(id).name).join(", ");
       const ids = state.factions.map((f) => f.id);
-      ctx.leaks = [...d.picks, ...d.others].map((id) => {
+      ctx.leaks = [...d.picks, ...d.others].filter((id) => !d.parts[id].secret).map((id) => {
         // A faction revealed in this round is no secret afterwards.
         const names = leakedNames(state, ids.filter((x) => !d.parts[x]?.reveal), `${d.parts[id].rumour} ${d.parts[id].from}`);
         return names.length ? `${byId.get(id).name}: nennt ${names.join(", ")}` : null;
       }).filter(Boolean);
       return ctx;
     }
-    const ids = step.id === "maneuver" || step.id === "clocks" ? d.picks : [...d.picks, ...d.others];
-    ctx.factions = ids.map((id) => this.#faction(state, d, byId.get(id), byId));
+    const ids = [...d.picks, ...d.others];
+    ctx.doneCount = ids.filter((id) => d.parts[id].done).length;
+    ctx.total = ids.length;
+    ctx.fortuneRule = ruleLink(PAGES.fortune);
+    ctx.factions = ids.map((id) => {
+      const f = byId.get(id), idle = idleRounds(state.round, f), line = cardLine(state, d, id), done = d.parts[id].done;
+      const head = {
+        id, name: f.name, img: f.img, hidden: !f.visible, strength: strengthLabel(f), status: signed(f.status), other: d.others.includes(id),
+        idle: idle === 1 ? "1 Runde ohne Aktivierung" : `${idle} Runden ohne Aktivierung`, done, line: line || (done ? "Keine Änderung" : "Noch offen")
+      };
+      return d.open === id ? { ...this.#faction(state, d, f), ...head, open: true } : head;
+    });
     ctx.others = state.factions.filter((f) => !f.archived && !d.parts[f.id]).sort(byName).map((f) => ({ id: f.id, name: f.name }));
     return ctx;
   }
 
-  #faction(state, d, f, byId) {
+  #faction(state, d, f) {
     const p = d.parts[f.id], eff = effective(f), idle = idleRounds(state.round, f);
     const tier = p.tier ?? f.tier, hold = p.hold ?? f.hold;
     const war = (a, b) => d.wars.find((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a));
     const enemies = state.factions.filter((x) => x.id !== f.id && !x.archived);
     return {
-      id: f.id, name: f.name, img: f.img, hidden: !f.visible, strength: strengthLabel(f), status: signed(f.status),
-      other: d.others.includes(f.id), ...p,
-      maneuverList: MANEUVERS.map((m) => ({ ...m, on: p.maneuvers.includes(m.id) })),
-      tooMany: p.maneuvers.length + (p.maneuverText.trim() ? 1 : 0) > 2,
-      basePool: eff.tier, idleHint: idle >= 2 ? `Seit ${idle} Runden untätig: Du kannst mehrere Nachholwürfe auf einmal machen.` : "",
+      ...p,
+      maneuverList: MANEUVERS.map((m) => ({ ...m, on: p.maneuvers.includes(m.id), off: p.maneuvers.length >= MAX_MANEUVERS && !p.maneuvers.includes(m.id) })),
+      basePool: tierLabel(eff.tier), idleHint: idle >= 2 ? `Seit ${idle} Runden untätig: Für Nachholwürfe einfach mehrmals würfeln.` : "",
+      outcomes: p.tier !== null || p.hold !== null || p.delta !== 0 || p.reveal || !!p.gmNote.trim() || d.wars.some((w) => w.a === f.id || w.b === f.id),
       clocks: f.clocks.filter((c) => c.active).map((c) => {
         const now = plannedValue(p, c), mod = this.mods[c.id] ?? 0, pool = Math.max(0, eff.tier + mod);
         return {
-          id: c.id, name: c.name, size: c.size, svg: clockSVG(c.size, now), from: c.value, now, full: now >= c.size, changed: now !== c.value,
-          mod, pool, diceText: pool ? `${pool}W6, höchster zählt` : "2W6, niedrigster zählt", many: this.counts[c.id] ?? 1,
+          id: c.id, name: c.name, size: c.size, svg: clockSVG(c.size, now), from: c.value, now, full: now >= c.size, empty: now <= 0, changed: now !== c.value,
+          mod, pool, diceText: pool ? `${pool}W6, höchster zählt` : "2W6, niedrigster zählt",
           rolls: p.rolls.filter((r) => r.clockId === c.id).map((r) => {
             const ev = evaluateRoll(r.pool, r.dice);
             return { id: r.id, dice: r.dice.join(" · "), result: ev.crit ? "Kritisch" : String(ev.value), suggested: ev.ticks, ticks: r.ticks };
@@ -148,17 +165,43 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       const el = ev.target, { field, faction, clock, roll } = el.dataset;
       if (el.name === "date") return change("date", { value: el.value });
       if (el.name === "mod") { this.mods[clock] = Math.trunc(Number(el.value)) || 0; return this.render({ parts: ["main"] }); }
-      if (el.name === "many") { this.counts[clock] = Math.max(1, Math.min(10, Math.trunc(Number(el.value)) || 1)); return; }
       if (roll) return change("ticks", { id: faction, rollId: roll, value: el.value });
       if (!field) return;
       const value = el.type === "checkbox" ? el.checked : ["tier", "delta"].includes(field) ? Number(el.value) : el.value;
       change("set", { id: faction, field, value });
     });
-    this._hook = Hooks.on(`${MOD}.changed`, () => { if (this.rendered) this.render(); });
+    // Leaving a text field saves and redraws. Between press and release of a button that would swallow the click.
+    this.element.addEventListener("pointerdown", () => { this._pressed = true; }, true);
+    this._release = () => setTimeout(() => {
+      this._pressed = false;
+      if (this._stale) this.#refresh();
+    });
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, this._release, true);
+    this._hook = Hooks.on(`${MOD}.changed`, () => this.#refresh());
+  }
+
+  #refresh() {
+    this._stale = this._pressed;
+    if (!this._pressed && this.rendered) this.render();
+  }
+
+  /** Bring a newly opened card into view. */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    const card = this.element.querySelector(".bitdf-play.is-open"), id = card?.dataset.card ?? null;
+    if (id && id !== this._shown) {
+      const box = card.closest(".bitdf-page").getBoundingClientRect(), { top } = card.getBoundingClientRect();
+      if (top < box.top || top > box.bottom - 250) card.scrollIntoView({ block: "start" });
+      if (document.activeElement === document.body) card.querySelector(".bitdf-head").focus({ preventScroll: true });
+    }
+    this._shown = id;
   }
 
   _onClose(options) {
     super._onClose(options);
+    for (const type of ["pointerup", "pointercancel"]) window.removeEventListener(type, this._release, true);
+    this._pressed = this._stale = false;
+    this._shown = null;
     Hooks.off(`${MOD}.changed`, this._hook);
   }
 
@@ -186,12 +229,8 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
     const f = getState().factions.find((x) => x.id === id);
     if (!f) return;
     const pool = Math.max(0, effective(f).tier + (this.mods[clockId] ?? 0));
-    const n = this.counts[clockId] ?? 1;
-    delete this.counts[clockId];
-    for (let i = 0; i < n; i++) {
-      const roll = await new Roll(`${diceToRoll(pool)}d6`).evaluate();
-      await change("roll", { id, clockId, pool, dice: roll.dice[0].results.map((r) => r.result) });
-    }
+    const roll = await new Roll(`${diceToRoll(pool)}d6`).evaluate();
+    await change("roll", { id, clockId, pool, dice: roll.dice[0].results.map((r) => r.result) });
   }
 
   static async #weaken(ev, t) {
@@ -239,7 +278,7 @@ async function writeJournal(round, { players, gmOnly }) {
   const { NONE } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
   const journal = game.journal.find((j) => j.getFlag(MOD, "rounds"))
     ?? await JournalEntry.create({ name: "Fraktionsrunden (SL)", ownership: { default: NONE }, flags: { [MOD]: { rounds: true } } });
-  const block = (title, rows) => `<h2>${title}</h2>${rows.length ? `<ul>${rows.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>–</p>"}`;
+  const block = (title, rows) => `<h2>${title}</h2>${rows.length ? `<ul>${rows.map((x) => `<li>${x.endsWith(FULL) ? `<strong>${esc(x)}</strong>` : esc(x)}</li>`).join("")}</ul>` : "<p>–</p>"}`;
   const [page] = await journal.createEmbeddedDocuments("JournalEntryPage", [{
     name: `Runde ${round}`, type: "text", ownership: { default: NONE }, sort: round * 1000,
     text: { format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML, content: block("Spieler sehen", players) + block("Nur SL", gmOnly) }

@@ -5,19 +5,17 @@
 import { holdLabel, signed, statusLabel, tierLabel } from "./data.mjs";
 import { clampStatus, clampTier, diceToRoll, effective, evaluateRoll, idleRounds, tickValue } from "./rules.mjs";
 
-export const STEPS = [
-  { id: "pick", label: "Fraktionen" }, { id: "maneuver", label: "Manöver" }, { id: "clocks", label: "Uhren" },
-  { id: "outcome", label: "Folgen" }, { id: "rumours", label: "Gerüchte" }, { id: "finish", label: "Abschluss" }
-];
+export const STEPS = [{ id: "pick", label: "Auswahl" }, { id: "play", label: "Fraktionen" }, { id: "finish", label: "Zusammenfassung" }];
 
+export const MAX_MANEUVERS = 2;
 export const MANEUVERS = [
-  { id: "claim", label: "Claim an sich reißen oder Hold stärken" },
-  { id: "enemy", label: "Feind angreifbar machen oder dessen Hold schwächen" },
-  { id: "info", label: "Informationen sammeln (über die SC oder anderes)" },
-  { id: "goal", label: "Kurzfristiges Ziel erreichen" },
-  { id: "asset", label: "Etwas Wertvolles beschaffen" },
-  { id: "favour", label: "Gefallen einfordern" },
-  { id: "pressure", label: "Politischer Druck oder Drohungen" }
+  { id: "claim", short: "Claim oder Hold", label: "Claim an sich reißen oder Hold stärken" },
+  { id: "enemy", short: "Feind schwächen", label: "Feind angreifbar machen oder dessen Hold schwächen" },
+  { id: "info", short: "Informationen sammeln", label: "Informationen sammeln (über die SC oder anderes)" },
+  { id: "goal", short: "Kurzfristiges Ziel", label: "Kurzfristiges Ziel erreichen" },
+  { id: "asset", short: "Etwas beschaffen", label: "Etwas Wertvolles beschaffen" },
+  { id: "favour", short: "Gefallen einfordern", label: "Gefallen einfordern" },
+  { id: "pressure", short: "Druck oder Drohungen", label: "Politischer Druck oder Drohungen" }
 ];
 
 const str = (v, max = 20000) => String(v ?? "").slice(0, max);
@@ -26,8 +24,8 @@ const intOr = (v, d) => (v === null || v === undefined || v === "" || !Number.is
 const clampTo = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
 const emptyPart = () => ({
-  maneuvers: [], maneuverText: "", rolls: [], resets: [], tier: null, hold: null, delta: 0, reveal: false,
-  rumour: "", from: "", gmNote: ""
+  maneuvers: [], maneuverText: "", rolls: [], adjust: {}, resets: [], tier: null, hold: null, delta: 0, reveal: false,
+  rumour: "", from: "", secret: false, gmNote: "", done: false
 });
 
 /** Repair a draft: drops factions and clocks that no longer exist. null if there is none. */
@@ -40,46 +38,53 @@ export function normalizeDraft(state) {
   const parts = {};
   for (const id of [...picks, ...others]) {
     const p = { ...emptyPart(), ...(d.parts?.[id] ?? {}) };
-    const clocks = new Set(byId.get(id).clocks.map((c) => c.id));
+    const clocks = new Set(byId.get(id).clocks.filter((c) => c.active).map((c) => c.id));
     parts[id] = {
       maneuvers: list(p.maneuvers).filter((m) => MANEUVERS.some((x) => x.id === m)),
       maneuverText: str(p.maneuverText),
       rolls: list(p.rolls).filter((r) => clocks.has(r?.clockId)).map((r) => ({ id: str(r.id, 64), clockId: r.clockId, pool: intOr(r.pool, 0), dice: list(r.dice).map(Number), ticks: clampTo(intOr(r.ticks, 0), 0, 12) })),
+      adjust: Object.fromEntries(Object.entries(p.adjust ?? {}).filter(([c]) => clocks.has(c)).map(([c, n]) => [c, clampTo(intOr(n, 0), -12, 12)]).filter(([, n]) => n)),
       resets: list(p.resets).filter((c) => clocks.has(c)),
       tier: p.tier === null ? null : clampTier(p.tier), hold: ["strong", "weak"].includes(p.hold) ? p.hold : null,
       delta: clampTo(intOr(p.delta, 0), -6, 6), reveal: p.reveal === true,
-      rumour: str(p.rumour), from: str(p.from, 200), gmNote: str(p.gmNote)
+      rumour: str(p.rumour), from: str(p.from, 200), secret: p.secret === true, gmNote: str(p.gmNote), done: p.done === true
     };
   }
   const wars = list(d.wars).filter((w) => w && w.a !== w.b && byId.has(w.a) && byId.has(w.b)).map((w) => ({ a: w.a, b: w.b, on: w.on !== false }));
-  return { step: clampTo(intOr(d.step, 0), 0, STEPS.length - 1), date: str(d.date, 200), picks, others, parts, wars };
+  // Drafts from before the cards (ADR-0031) had six steps and no "open".
+  const step = "open" in d ? intOr(d.step, 0) : [0, 1, 1, 1, 1, 2][intOr(d.step, 0)] ?? 0;
+  return { step: clampTo(step, 0, STEPS.length - 1), open: parts[d.open] ? d.open : null, date: str(d.date, 200), picks, others, parts, wars };
 }
 
-const EDITABLE = ["maneuverText", "tier", "hold", "delta", "reveal", "rumour", "from", "gmNote"];
+const EDITABLE = ["maneuverText", "tier", "hold", "delta", "reveal", "rumour", "from", "secret", "gmNote"];
+
+/** Open the first card that isn't done; none if all are. */
+const openNext = (d) => { d.open = [...d.picks, ...d.others].find((id) => !d.parts[id].done) ?? null; };
 
 /** One change to the draft. Works on the given (already copied) state. */
-export function changeDraft(state, { action, id, value, field, clockId, rollId, pool, dice, b, on } = {}, env) {
+export function changeDraft(state, { action, id, value, field, clockId, rollId, pool, dice, delta, b, on } = {}, env) {
   if (action === "start") {
-    if (!state.draft) state.draft = { step: 0, date: "", picks: [], others: [], parts: {}, wars: [] };
+    if (!state.draft) state.draft = { step: 0, open: null, date: "", picks: [], others: [], parts: {}, wars: [] };
     return;
   }
   if (action === "discard") { state.draft = null; return; }
   const d = normalizeDraft(state);
   if (!d) throw new Error("Es läuft keine Fraktionsrunde.");
   state.draft = d;
-  if (action === "step") { d.step = clampTo(intOr(value, 0), 0, STEPS.length - 1); return; }
+  if (action === "step") { d.step = clampTo(intOr(value, 0), 0, STEPS.length - 1); if (d.step === 1 && !d.open) openNext(d); return; }
+  if (action === "close") { d.open = null; return; }
   if (action === "date") { d.date = str(value, 200); return; }
 
   const faction = state.factions.find((f) => f.id === id && !f.archived);
   if (!faction) throw new Error("Fraktion nicht gefunden.");
   if (action === "pick") {
-    if (d.picks.includes(id)) { d.picks = d.picks.filter((x) => x !== id); delete d.parts[id]; }
+    if (d.picks.includes(id)) { d.picks = d.picks.filter((x) => x !== id); delete d.parts[id]; if (d.open === id) d.open = null; }
     else { d.others = d.others.filter((x) => x !== id); d.picks.push(id); d.parts[id] ??= emptyPart(); }
     return;
   }
   if (action === "other") {
-    if (on === false) { d.others = d.others.filter((x) => x !== id); delete d.parts[id]; }
-    else if (!d.parts[id]) { d.others.push(id); d.parts[id] = emptyPart(); }
+    if (on === false) { d.others = d.others.filter((x) => x !== id); delete d.parts[id]; if (d.open === id) d.open = null; }
+    else if (!d.parts[id]) { d.others.push(id); d.parts[id] = emptyPart(); d.open = id; }
     return;
   }
   if (action === "war") {
@@ -93,11 +98,20 @@ export function changeDraft(state, { action, id, value, field, clockId, rollId, 
   if (!part) throw new Error("Die Fraktion ist nicht Teil dieser Runde.");
   const toggle = (arr, x) => (arr.includes(x) ? arr.filter((y) => y !== x) : [...arr, x]);
   switch (action) {
+    case "open": d.open = id; return;
+    case "done": part.done = true; openNext(d); return;
     case "maneuver":
       if (!MANEUVERS.some((m) => m.id === value)) throw new Error("Unbekanntes Manöver.");
+      if (!part.maneuvers.includes(value) && part.maneuvers.length >= MAX_MANEUVERS) throw new Error("Höchstens zwei Manöver je Fraktion.");
       part.maneuvers = toggle(part.maneuvers, value); return;
+    case "nudge": {   // by hand, on top of any rolls
+      const c = faction.clocks.find((x) => x.id === clockId && x.active);
+      if (!c) throw new Error("Uhr nicht gefunden.");
+      const target = tickValue({ value: plannedValue(part, c), size: c.size }, delta);
+      part.adjust[clockId] = target - rolledValue(part, c); return;
+    }
     case "roll": {
-      if (!faction.clocks.some((c) => c.id === clockId)) throw new Error("Uhr nicht gefunden.");
+      if (!faction.clocks.some((c) => c.id === clockId && c.active)) throw new Error("Uhr nicht gefunden.");
       part.rolls.push({ id: env.id(), clockId, pool, dice, ticks: evaluateRoll(pool, dice).ticks }); return;
     }
     case "ticks": {
@@ -114,8 +128,36 @@ export function changeDraft(state, { action, id, value, field, clockId, rollId, 
   }
 }
 
-/** Clock value after the planned ticks, before any reset. */
-export const plannedValue = (part, clock) => part.rolls.filter((r) => r.clockId === clock.id).reduce((v, r) => tickValue({ value: v, size: clock.size }, r.ticks), clock.value);
+const rolledValue = (part, clock) => part.rolls.filter((r) => r.clockId === clock.id).reduce((v, r) => tickValue({ value: v, size: clock.size }, r.ticks), clock.value);
+
+/** Clock value after the planned rolls and the changes by hand, before any reset. */
+export const plannedValue = (part, clock) => tickValue({ value: rolledValue(part, clock), size: clock.size }, part.adjust[clock.id] ?? 0);
+
+const shorten = (text, max = 40) => { const t = text.trim().replace(/\s+/g, " "); return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t; };
+
+/** What is planned for a faction, in one line for its closed card. Empty if nothing is. */
+export function cardLine(state, d, id) {
+  const f = state.factions.find((x) => x.id === id), p = d.parts[id], out = p.maneuvers.map((m) => MANEUVERS.find((x) => x.id === m).short);
+  if (!out.length && p.maneuverText.trim()) out.push(shorten(p.maneuverText));
+  for (const c of f.clocks) {
+    const now = plannedValue(p, c);
+    if (now !== c.value) out.push(`${c.name} ${c.value} → ${now}${now >= c.size ? " (voll)" : ""}`);
+  }
+  if ((p.tier ?? f.tier) !== f.tier || (p.hold ?? f.hold) !== f.hold) out.push(`${tierLabel(p.tier ?? f.tier)} ${holdLabel(p.hold ?? f.hold)}`);
+  if (p.delta) out.push(`Status ${signed(p.delta)}`);
+  for (const w of d.wars) if (w.a === id || w.b === id) out.push(`Krieg mit ${state.factions.find((x) => x.id === (w.a === id ? w.b : w.a)).name}${w.on ? "" : " beendet"}`);
+  if (p.reveal) out.push("wird aufgedeckt");
+  if (p.rumour.trim()) out.push(`${p.secret ? "Geheim" : "Gerücht"}: ${shorten(p.from) || shorten(p.rumour)}`);
+  if (p.gmNote.trim()) out.push("Notiz");
+  return out.join(" · ");
+}
+
+/** Clocks that are full after the round, before any reset. */
+export const fullClocks = (state, d) => [...d.picks, ...d.others].flatMap((id) => {
+  const f = state.factions.find((x) => x.id === id), p = d.parts[id];
+  return f.clocks.filter((c) => c.active && plannedValue(p, c) >= c.size)
+    .map((c) => ({ factionId: id, faction: f.name, id: c.id, name: c.name, size: c.size, repeating: c.repeating, resetOn: p.resets.includes(c.id) }));
+});
 
 /** Who should act? Highest score first, each with its reasons. */
 export function suggestFactions(state) {
@@ -174,10 +216,11 @@ export function finishRound(state, ops, env, fingerprint) {
   for (const id of d.picks) get(id).lastActiveRound = state.round;
   for (const id of new Set([...d.picks, ...d.others, ...notes.keys()])) {
     const p = d.parts[id] ?? emptyPart();
-    const rumour = p.rumour.trim();
+    const told = p.rumour.trim() && p.from.trim() ? `${p.rumour.trim()}\n– ${p.from.trim()}` : p.rumour.trim();
+    if (told && p.secret) note(id, `Bleibt geheim: ${told}`);
     ops.addEntry(state, {
       changes: p.delta ? [{ faction: id, delta: p.delta }] : [], factionIds: [id], date: d.date, source: "round",
-      playerText: rumour && p.from.trim() ? `${rumour}\n– ${p.from.trim()}` : rumour,
+      playerText: p.secret ? "" : told,
       gmNote: [...(notes.get(id) ?? []), p.gmNote.trim()].filter(Boolean).join("\n")
     }, env);
   }
@@ -195,6 +238,9 @@ export function undoRound(state) {
 
 /** Lines finishRound() writes into the note by itself. */
 const AUTO_NOTE = /^(Uhr „.*“ (\d+ → \d+\/\d+( \(voll\))?|zurückgesetzt)|Tier\/Hold: .* → .*|Krieg mit .* (begonnen|beendet))$/;
+
+/** Ending of a summary line about a full clock. The window and the journal highlight these lines. */
+export const FULL = " – VOLL";
 
 /** Differences between two views of the same kind, as sentences. Used for the summary. */
 export function describeChanges(before, after) {
@@ -215,8 +261,8 @@ export function describeChanges(before, after) {
     for (const id of o.atWarWith) if (!f.atWarWith.includes(id) && f.id < id) out.push(`${f.name} und ${names.get(id)} beenden ihren Krieg`);
     for (const c of f.clocks) {
       const x = o.clocks.find((y) => y.id === c.id);
-      if (x && x.value !== c.value) out.push(`${f.name}: Uhr „${c.name}“ ${x.value} → ${c.value}/${c.size}`);
-      else if (x && x.timesFilled !== c.timesFilled) out.push(`${f.name}: Uhr „${c.name}“ voll und zurückgesetzt`);
+      if (x && x.timesFilled !== c.timesFilled) out.push(`${f.name}: Uhr „${c.name}“ ${x.value} → ${c.size}/${c.size}, zurückgesetzt${FULL}`);
+      else if (x && x.value !== c.value) out.push(`${f.name}: Uhr „${c.name}“ ${x.value} → ${c.value}/${c.size}${c.value >= c.size ? FULL : ""}`);
     }
   }
   for (const e of after.log) if (!oldLog.has(e.id)) {
