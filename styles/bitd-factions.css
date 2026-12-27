@@ -42,6 +42,10 @@
 .bitdf .window-content * { font-variant-numeric: lining-nums !important; }   /* the font shorthand resets it */
 .bitdf .window-content :is(input:not([type=checkbox]), select, textarea) { font: 400 1em var(--bf-serif); background: #fff; color: var(--bf-ink); border: 1px solid var(--bf-line); border-radius: 3px; }
 .bitdf .window-content :is(input:not([type=checkbox]), select) { height: 2.1em; }
+/* Foundry draws its own dark boxes, which look ticked on light paper. Use the browser's. */
+.bitdf .window-content input[type=checkbox] { appearance: auto !important; accent-color: var(--bf-ink); width: 1.1em; height: 1.1em; min-width: 0; flex: none; margin: 0; }
+.bitdf .window-content input[type=checkbox]::before { content: none !important; }
+.bitdf .window-content input[type=checkbox]::after { content: none !important; }
 .bitdf .window-content textarea { resize: vertical; padding: 6px 8px; line-height: 1.35; }
 .bitdf .window-content button { width: auto; height: auto; min-height: 2em; flex: none; margin: 0; padding: .2em .7em; line-height: 1.3;
   font: 400 1em var(--bf-serif); color: var(--bf-ink); background: #fff; border: 1px solid var(--bf-line); border-radius: 3px; }
@@ -58,6 +62,11 @@
 .bitdf-clock .on { fill: var(--bf-ink); stroke: var(--bf-paper); }
 .bitdf-clock .off { fill: #fff; }
 .bitdf-clock circle { fill: none; stroke: var(--bf-ink); stroke-width: 5; }
+/* Secret clocks (GM only) have a dashed rim. */
+.is-secret .bitdf-clock path { stroke-width: 1.5; }
+.is-secret .bitdf-clock .off { stroke: var(--bf-line); }
+.is-secret .bitdf-clock circle { stroke-dasharray: 12 8; stroke-width: 6; }
+.bitdf-tag { font-size: .85em; border: 1px dashed var(--bf-soft); padding: 0 .3em; }
 
 /* ---------- Status ---------- */
 .bitdf-status { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; }

@@ -43,13 +43,14 @@
   <h3>Wie weit bringt sie das? {{{../fortuneRule}}}</h3>
   {{#if idleHint}}<p class="bitdf-hint">{{idleHint}}</p>{{/if}}
   {{#each clocks}}
-  <div class="bitdf-roll" data-row="{{id}}">
+  <div class="bitdf-roll {{#if secret}}is-secret{{/if}}" data-row="{{id}}">
     <span class="bitdf-face">{{{svg}}}</span>
     <div>
       <div class="bitdf-buttons">
         <button type="button" data-action="nudge" data-faction="{{../id}}" data-clock="{{id}}" data-delta="-1" aria-label="{{name}}: ein Segment weniger" {{#if empty}}disabled{{/if}}>−</button>
         <button type="button" data-action="nudge" data-faction="{{../id}}" data-clock="{{id}}" data-delta="1" aria-label="{{name}}: ein Segment mehr" {{#if full}}disabled{{/if}}>+</button>
-        <span><b>{{name}}</b> {{from}}{{#if changed}} → {{now}}{{/if}}/{{size}}{{#if full}} <em>voll</em>{{/if}}</span>
+        <span><b>{{name}}</b> {{from}}{{#if changed}} → {{now}}{{/if}}/{{size}}{{#if full}} <em>voll</em>{{/if}}{{#if secret}} <small class="bitdf-tag">geheim</small>{{/if}}{{#if fresh}} <small class="bitdf-tag">neu</small>{{/if}}</span>
+        {{#if fresh}}<button type="button" data-action="dropClock" data-faction="{{../id}}" data-clock="{{id}}" aria-label="Neue Uhr {{name}} entfernen">✕</button>{{/if}}
         {{#if full}}{{#if repeating}}<button type="button" data-action="reset" data-faction="{{../id}}" data-clock="{{id}}" class="{{#if resetOn}}on{{/if}}" aria-pressed="{{#if resetOn}}true{{else}}false{{/if}}">Zurücksetzen</button>{{/if}}{{/if}}
       </div>
       <div class="bitdf-buttons">
@@ -62,7 +63,13 @@
       {{/each}}
     </div>
   </div>
-  {{else}}<p class="bitdf-hint">Keine aktive Uhr. Eine neue legst du über „Fraktion öffnen“ an.</p>{{/each}}
+  {{else}}<p class="bitdf-hint">Keine aktive Uhr.</p>{{/each}}
+  <div class="bitdf-buttons" data-keep>
+    <input type="text" name="clockName" data-faction="{{id}}" placeholder="Neue Uhr" aria-label="Name der neuen Uhr" maxlength="200">
+    <label class="bitdf-check">Segmente <select name="clockSize" data-faction="{{id}}">{{#each sizes}}<option value="{{n}}" {{#if selected}}selected{{/if}}>{{n}}</option>{{/each}}</select></label>
+    <label class="bitdf-check"><input type="checkbox" name="clockVisible" data-faction="{{id}}"> Spieler sehen sie</label>
+    <button type="button" data-action="newClock" data-faction="{{id}}">Uhr anlegen</button>
+  </div>
   {{/unless}}
 
   <h3>Was hört die Crew?</h3>

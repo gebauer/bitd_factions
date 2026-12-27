@@ -40,7 +40,7 @@ https://github.com/gebauer/bitd_factions/releases/latest/download/module.json
 
 **Favoriten:** Mit dem Stern markiert die SL die wichtigsten Fraktionen der Kampagne. Sie stehen in ihrer Kategorie oben, lassen sich mit „★ Favoriten“ filtern und werden in der Fraktionsrunde eher vorgeschlagen. Spieler sehen den Stern bei aufgedeckten Fraktionen, können ihn aber nicht ändern.
 
-**Uhren (SL):** Klick +1, Rechtsklick −1. Jede Uhr ist geheim, bis „Spieler sehen sie“ angehakt ist. Mit „Name für Spieler“ sehen die Spieler nur den Fortschritt und nicht das wahre Ziel.
+**Uhren (SL):** Klick +1, Rechtsklick −1. Geheime Uhren haben einen gestrichelten Rand. Jede Uhr ist geheim, bis „Spieler sehen sie“ angehakt ist. Mit „Name für Spieler“ sehen die Spieler nur den Fortschritt und nicht das wahre Ziel.
 
 **Status:** Jede Änderung kommt ins Logbuch. Bei aufgedeckten Fraktionen sehen die Spieler sie sofort. Bei verdeckten fragt das Modul, ob sie aufgedeckt werden sollen.
 
@@ -49,7 +49,7 @@ https://github.com/gebauer/bitd_factions/releases/latest/download/module.json
 **Fraktionsrunde:** führt durch die Downtime der Fraktionen. Bei der Auswahl helfen Vorschläge, Favoriten, Suche und Schnellfilter. Danach hat jede Fraktion eine Karte:
 
 - *Was tun sie?* Bis zu zwei Manöver und Einzelheiten
-- *Wie weit bringt sie das?* Uhren mit + und − oder mit einem Wurf auf den Tier bewegen; das Ergebnis lässt sich ändern
+- *Wie weit bringt sie das?* Uhren mit + und − oder mit einem Wurf auf den Tier bewegen; das Ergebnis lässt sich ändern. Neue Uhren lassen sich hier vormerken; sie entstehen beim Abschluss der Runde
 - *Was hört die Crew?* Gerücht und Quelle. Mit „bleibt geheim“ landet es nur in der SL-Notiz
 - *Weitere Folgen:* Tier, Hold, Status, Krieg und Notiz
 

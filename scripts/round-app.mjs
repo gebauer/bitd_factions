@@ -1,7 +1,7 @@
-import { MOD, HOLDS, PAGES, signed, tierLabel } from "./data.mjs";
+import { CLOCK_SIZES, MOD, HOLDS, PAGES, signed, tierLabel } from "./data.mjs";
 import { openDetail } from "./detail-app.mjs";
 import { changedSinceRound, gmView, leakedNames, roundSummary } from "./model.mjs";
-import { FULL, MANEUVERS, MAX_MANEUVERS, STEPS, cardLine, fullClocks, normalizeDraft, plannedValue, suggestFactions } from "./round.mjs";
+import { FULL, MANEUVERS, MAX_MANEUVERS, STEPS, cardLine, fullClocks, normalizeDraft, plannedValue, roundClocks, suggestFactions } from "./round.mjs";
 import { diceToRoll, effective, evaluateRoll, idleRounds, reduceHold } from "./rules.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { env, getState, tryCommit } from "./store.mjs";
@@ -32,6 +32,8 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       open: (ev, t) => openDetail(t.dataset.faction),
       nudge: (ev, t) => change("nudge", { id: t.dataset.faction, clockId: t.dataset.clock, delta: Number(t.dataset.delta) }),
       roll: RoundApp.#roll,
+      newClock: RoundApp.#newClock,
+      dropClock: (ev, t) => change("dropClock", { id: t.dataset.faction, clockId: t.dataset.clock }),
       unroll: (ev, t) => change("unroll", { id: t.dataset.faction, rollId: t.dataset.roll }),
       reset: (ev, t) => change("reset", { id: t.dataset.faction, clockId: t.dataset.clock }),
       weaken: RoundApp.#weaken,
@@ -132,10 +134,11 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
       maneuverList: MANEUVERS.map((m) => ({ ...m, on: p.maneuvers.includes(m.id), off: p.maneuvers.length >= MAX_MANEUVERS && !p.maneuvers.includes(m.id) })),
       basePool: tierLabel(eff.tier), idleHint: idle >= 2 ? `Seit ${idle} Runden untätig: Für Nachholwürfe einfach mehrmals würfeln.` : "",
       outcomes: p.tier !== null || p.hold !== null || p.delta !== 0 || p.reveal || !!p.gmNote.trim() || d.wars.some((w) => w.a === f.id || w.b === f.id),
-      clocks: f.clocks.filter((c) => c.active).map((c) => {
+      sizes: CLOCK_SIZES.map((n) => ({ n, selected: n === 8 })),
+      clocks: roundClocks(f, p).map((c) => {
         const now = plannedValue(p, c), mod = this.mods[c.id] ?? 0, pool = Math.max(0, eff.tier + mod);
         return {
-          id: c.id, name: c.name, size: c.size, svg: clockSVG(c.size, now), from: c.value, now, full: now >= c.size, empty: now <= 0, changed: now !== c.value,
+          id: c.id, name: c.name, size: c.size, secret: !c.visible, fresh: p.newClocks.includes(c), svg: clockSVG(c.size, now), from: c.value, now, full: now >= c.size, empty: now <= 0, changed: now !== c.value,
           mod, pool, diceText: pool ? `${pool}W6, höchster zählt` : "2W6, niedrigster zählt",
           rolls: p.rolls.filter((r) => r.clockId === c.id).map((r) => {
             const ev = evaluateRoll(r.pool, r.dice);
@@ -231,6 +234,14 @@ export class RoundApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2
     const pool = Math.max(0, effective(f).tier + (this.mods[clockId] ?? 0));
     const roll = await new Roll(`${diceToRoll(pool)}d6`).evaluate();
     await change("roll", { id, clockId, pool, dice: roll.dice[0].results.map((r) => r.result) });
+  }
+
+  /** Only planned: the clock is created when the round is finished. */
+  static async #newClock(ev, t) {
+    const field = (name) => this.element.querySelector(`[name=${name}]`);
+    const value = { name: field("clockName").value, size: Number(field("clockSize").value), visible: field("clockVisible").checked };
+    if (await change("newClock", { id: t.dataset.faction, value }) === undefined) return;
+    if (field("clockName")) { field("clockName").value = ""; field("clockVisible").checked = false; }
   }
 
   static async #weaken(ev, t) {

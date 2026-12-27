@@ -152,3 +152,22 @@ test("a draft from the six-step version continues on the cards", () => {
     assert.deepEqual([n.step, n.parts["the-crows"].rumour, n.parts["the-lost"].rolls.length], [now, "Unruhe", 1]);
   }
 });
+
+test("a clock planned on the card is created when the round is finished", () => {
+  const add = (value) => d("newClock", { id: "the-crows", value });
+  let s = run(base(), d("start"), d("pick", { id: "the-crows" }), add({ name: "Geheimplan", size: 6 }), add({ name: "Offener Plan", size: 4, visible: true }));
+  const [a, b] = s.draft.parts["the-crows"].newClocks, n = fac(base(), "the-crows").clocks.length;
+  s = run(s, d("nudge", { id: "the-crows", clockId: a.id, delta: 2 }), d("roll", { id: "the-crows", clockId: b.id, pool: 1, dice: [6] }));
+  assert.equal(fac(s, "the-crows").clocks.length, n);
+  assert.equal(cardLine(s, s.draft, "the-crows"), "Neue Uhr: Geheimplan 0 → 2 · Neue Uhr: Offener Plan 0 → 3");
+  const { players, gmOnly } = roundSummary(s, env);
+  assert.deepEqual(players, ["The Crows: Neue Uhr „Offener Plan“ 3/4"]);
+  assert.deepEqual(gmOnly, ["The Crows: Neue Uhr „Geheimplan“ 2/6"]);
+  const after = run(s, ["finishRound"]);
+  assert.deepEqual(fac(after, "the-crows").clocks.slice(n).map((c) => [c.id, c.name, c.value, c.visible]), [[a.id, "Geheimplan", 2, false], [b.id, "Offener Plan", 3, true]]);
+  assert.ok(!JSON.stringify(playerView(after)).includes("Geheimplan"));
+  assert.deepEqual(run(after, ["undoRound"]), s);
+  const dropped = run(s, d("dropClock", { id: "the-crows", clockId: a.id })).draft.parts["the-crows"];
+  assert.deepEqual([dropped.newClocks.length, dropped.adjust], [1, {}]);
+  assert.throws(() => run(s, add({ name: " " })), /Namen/);
+});

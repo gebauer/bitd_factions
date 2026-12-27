@@ -16,6 +16,7 @@ The round stays private to the GM and has three parts: choose factions, one card
 - Only one card is open. A closed card shows what is planned in one line.
 - Everything is optional. At most two manoeuvres can be chosen; the free text is for details and doesn't count.
 - Clocks move by hand or by an optional fortune roll. The rolled ticks go into the plan and can be changed.
+- New clocks can be planned on the card. They are created when the round is finished, and start secret unless the GM ticks "Spieler sehen sie".
 - A rumour marked "bleibt geheim" goes into the GM note, not into the player text.
 - Live data is written only after the summary, as one log entry per faction. The summary highlights full clocks.
 
