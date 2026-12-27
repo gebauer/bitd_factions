@@ -1,7 +1,8 @@
 import { MOD } from "./data.mjs";
+import { registerBeamer, showOnBeamer } from "./beamer.mjs";
 import { linkByName } from "./compendium.mjs";
-import { openDetail } from "./detail-app.mjs";
-import { openOverview } from "./overview-app.mjs";
+import { closeDetail, openDetail } from "./detail-app.mjs";
+import { closeOverview, openOverview } from "./overview-app.mjs";
 import { openQuick } from "./quick-app.mjs";
 import { openRound } from "./round-app.mjs";
 import { registerRulebookLinks } from "./rulebook.mjs";
@@ -35,15 +36,27 @@ Hooks.once("init", () => {
   });
 });
 
+// The list of users is not available before setup.
+Hooks.once("setup", () => {
+  const choices = { "": "– wie im Score-Wizard, sonst keiner –" };
+  for (const u of game.users) if (!u.isGM) choices[u.id] = u.name;
+  game.settings.register(MOD, "beamerUser", {
+    name: "Beamer-Benutzer", hint: "Bei diesem Benutzer öffnet „Auf Beamer zeigen“ die Übersicht oder eine Fraktion.",
+    scope: "world", config: true, type: String, choices, default: ""
+  });
+});
+
 function requireGM() {
   if (!game.user.isGM) throw new Error("Fraktionen: Nur für die SL.");
 }
 
 Hooks.once("ready", async () => {
   registerSocket();
+  registerBeamer({ overview: openOverview, detail: openDetail, close: () => { closeDetail(); closeOverview(); } });
   registerRulebookLinks();
   game.modules.get(MOD).api = {
     open: (factionId) => (factionId ? openDetail(factionId) : openOverview()),
+    showOnBeamer: (factionId) => { requireGM(); return showOnBeamer(factionId); },
     openRound: async () => { requireGM(); return openRound(); },
     addEntry: async (data) => { requireGM(); return addEntry(data); },
     getFactions: () => getView().factions,

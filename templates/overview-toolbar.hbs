@@ -5,6 +5,8 @@
   </label>
   {{#if isGM}}
   <button type="button" data-action="preview" class="{{#if preview}}on{{/if}}" aria-pressed="{{#if preview}}true{{else}}false{{/if}}"><i class="fa-solid fa-eye"></i> Spieleransicht</button>
+  <button type="button" data-action="beamer"><i class="fa-solid fa-display"></i> Auf Beamer zeigen</button>
+  <button type="button" data-action="beamerOff" title="Fraktionsfenster auf dem Beamer schließen">Beamer schließen</button>
   {{#unless preview}}
   <button type="button" data-action="round" class="strong">{{#if hasDraft}}Runde fortsetzen{{else}}Fraktionsrunde{{/if}}</button>
   <button type="button" data-action="quick">Nach dem Score</button>

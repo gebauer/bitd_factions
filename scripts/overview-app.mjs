@@ -1,5 +1,6 @@
 import { CATEGORIES, HOLDS, MOD, tierLabel } from "./data.mjs";
 import { ruleLink } from "./rulebook.mjs";
+import { clearBeamer, showOnBeamer } from "./beamer.mjs";
 import { getState, getView, preview, tryCommit } from "./store.mjs";
 import { linkByName } from "./compendium.mjs";
 import { openQuick } from "./quick-app.mjs";
@@ -30,7 +31,9 @@ export class OverviewApp extends KeepState(HandlebarsApplicationMixin(Applicatio
       setup: () => openSetup(),
       round: () => openRound(),
       quick: () => openQuick(),
-      undo: () => undoLastRound()
+      undo: () => undoLastRound(),
+      beamer: () => showOnBeamer(),
+      beamerOff: () => clearBeamer()
     }
   };
 
@@ -107,3 +110,4 @@ export function openOverview() {
   app.render({ force: true });
   return app;
 }
+export const closeOverview = () => (app?.rendered ? app.close() : null);

@@ -1,4 +1,5 @@
 import { MOD } from "./data.mjs";
+import { showOnBeamer } from "./beamer.mjs";
 import { itemInfo, listItems, openItem } from "./compendium.mjs";
 import { ruleLink } from "./rulebook.mjs";
 import { getPlayerView, getState, getView, tryCommit } from "./store.mjs";
@@ -25,7 +26,8 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
       addWar: DetailApp.#addWar,
       endWar: (ev, t) => tryCommit("setWar", { a: t.dataset.faction, b: t.dataset.enemy, on: false }),
       openJournal: DetailApp.#openJournal,
-      openItem: DetailApp.#openItem
+      openItem: DetailApp.#openItem,
+      beamer: DetailApp.#beamer
     }
   };
 
@@ -141,6 +143,7 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
     if (b) await tryCommit("setWar", { a: this.factionId, b, on: true });
   }
 
+  static #beamer() { showOnBeamer(this.factionId); }
   static #openItem() { return openItem(this.factionId); }
 
   static async #openJournal() {
@@ -154,8 +157,10 @@ export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV
 let app = null;
 export function openDetail(id) {
   if (!getView().factions.some((f) => f.id === id)) return null;
-  app ??= new DetailApp();
+  // Players and the projector get a large window with large type.
+  app ??= new DetailApp(game.user.isGM ? {} : { position: { width: Math.min(1560, window.innerWidth - 120), height: window.innerHeight - 100 } });
   app.factionId = id;
   app.render({ force: true });
   return app;
 }
+export const closeDetail = () => (app?.rendered ? app.close() : null);

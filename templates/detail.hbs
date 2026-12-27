@@ -19,6 +19,7 @@
     <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="-1" {{#unless canDown}}disabled{{/unless}}>−1</button>
     <button type="button" data-action="changeStatus" data-faction="{{id}}" data-delta="1" {{#unless canUp}}disabled{{/unless}}>+1</button>
     <button type="button" data-action="toggleVisible" data-faction="{{id}}">{{#if hidden}}Aufdecken{{else}}Verdecken{{/if}}</button>
+    {{#unless hidden}}{{#unless archived}}<button type="button" data-action="beamer">Auf Beamer zeigen</button>{{/unless}}{{/unless}}
   </span>
   {{/if}}
 </section>
