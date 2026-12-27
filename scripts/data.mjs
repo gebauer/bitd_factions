@@ -1,4 +1,6 @@
-export const MOD = "bitd-factions";
+export const MOD = "bitd_factions";
+/** Id up to version 0.1.2. Exports from those versions can still be imported. */
+export const OLD_MOD = "bitd-factions";
 
 export const CATEGORIES = [
   { id: "underworld", label: "Unterwelt" },

@@ -3,7 +3,7 @@
  * planImport() never touches the current state: it returns a complete
  * new state or a list of errors, so no import is ever half applied.
  * ------------------------------------------------------------------ */
-import { CATEGORIES, CLOCK_SIZES, MOD } from "./data.mjs";
+import { CATEGORIES, CLOCK_SIZES, MOD, OLD_MOD } from "./data.mjs";
 import { SCHEMA, emptyState, leakedNames, migrate, normalizeClock, normalizeEntry, normalizeFaction, symmetrizeWars } from "./model.mjs";
 import { STATUS_MAX, STATUS_MIN, TIER_MAX } from "./rules.mjs";
 
@@ -42,7 +42,7 @@ function validate(data, errors, warnings) {
     }
   };
 
-  if (data.module !== undefined && data.module !== MOD) errors.push("Die Datei gehört zu einem anderen Modul.");
+  if (data.module !== undefined && ![MOD, OLD_MOD].includes(data.module)) errors.push("Die Datei gehört zu einem anderen Modul.");
   if (data.schema !== undefined && !Number.isInteger(data.schema)) errors.push("„schema“ ist ungültig.");
   if (data.schema > SCHEMA) errors.push("Die Datei stammt aus einer neueren Version des Moduls.");
   intIn(data, "round", 0, 100000, "Datei");

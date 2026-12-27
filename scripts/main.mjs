@@ -69,8 +69,8 @@ Hooks.on("renderJournalDirectory", (app, html) => {
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = controls.tokens?.tools;
   if (!tools) return;
-  tools.bitdFactions = {
-    name: "bitdFactions", title: "Fraktionen", icon: "fa-solid fa-people-group",
+  tools[MOD] = {
+    name: MOD, title: "Fraktionen", icon: "fa-solid fa-people-group",
     order: Object.keys(tools).length + 1, button: true, visible: true, onChange: () => openOverview()
   };
 });

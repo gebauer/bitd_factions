@@ -68,7 +68,7 @@ export function symmetrizeWars(factions) {
 /** Bring stored data of any older version to the current schema. */
 export function migrate(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.factions)) return emptyState();
-  if (int(raw.schema) > SCHEMA) throw new Error("Die Daten stammen aus einer neueren Version von bitd-factions. Bitte das Modul aktualisieren.");
+  if (int(raw.schema) > SCHEMA) throw new Error("Die Daten stammen aus einer neueren Version von bitd_factions. Bitte das Modul aktualisieren.");
   const s = clone(raw);
   // Future steps: if (s.schema < 2) { … }
   return {

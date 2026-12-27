@@ -9,7 +9,7 @@ The score wizard `bitd-score` already exists. Factions could be added to it or l
 
 ## Decision
 
-Build a standalone module, `bitd-factions`.
+Build a standalone module, `bitd_factions`.
 
 ## Consequences
 

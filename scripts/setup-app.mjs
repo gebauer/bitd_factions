@@ -6,7 +6,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 /** First run: which factions do the players know? (ADR-0024) */
 export class SetupApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    id: "bitd-factions-setup",
+    id: "bitd_factions-setup",
     classes: ["bitdf", "bitdf-setup"],
     window: { title: "Fraktionen einrichten", icon: "fa-solid fa-eye", resizable: true },
     position: { width: 760, height: 760 },

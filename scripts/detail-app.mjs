@@ -9,7 +9,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 /** One faction: header, clocks and logbook; for the GM also everything to edit. */
 export class DetailApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
-    id: "bitd-factions-detail",
+    id: "bitd_factions-detail",
     classes: ["bitdf", "bitdf-detail"],
     window: { title: "Fraktion", icon: "fa-solid fa-book-open", resizable: true },
     position: { width: 760, height: 780 },

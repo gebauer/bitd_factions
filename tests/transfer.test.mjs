@@ -65,3 +65,10 @@ test("replace warns about factions that disappear", () => {
   assert.ok(plan.warnings.some((w) => w.includes("The Hive")));
   assert.equal(plan.state.factions[0].id, "the-crows");
 });
+
+test("exports from before the id change can still be imported", () => {
+  const s = busy();
+  const old = JSON.stringify({ ...JSON.parse(exportState(s)), module: "bitd-factions" });
+  assert.equal(JSON.parse(exportState(s)).module, "bitd_factions");
+  assert.deepEqual(planImport(seededState(), old, { mode: "replace" }, env).state, s);
+});

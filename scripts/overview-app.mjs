@@ -12,7 +12,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 /** Overview for players, projector and GM. */
 export class OverviewApp extends KeepState(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
-    id: "bitd-factions-overview",
+    id: "bitd_factions-overview",
     classes: ["bitdf", "bitdf-overview"],
     window: { title: "Fraktionen", icon: "fa-solid fa-people-group", resizable: true },
     position: { width: 1120, height: 820 },

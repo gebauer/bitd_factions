@@ -1,4 +1,4 @@
-# Task: build the Foundry VTT module `bitd-factions` (v0.1.0)
+# Task: build the Foundry VTT module `bitd_factions` (v0.1.0)
 
 You are building a new, standalone Foundry VTT module for a *Blades in the Dark* campaign. It tracks every faction, its status with the crew and its clocks, gives players an overview with a logbook, and guides the GM through a private faction round during downtime.
 
@@ -142,7 +142,7 @@ Before step 6 is confirmed, no live data changes. "Letzte Runde rückgängig" re
 ## 6. API and import
 
 ```js
-const api = game.modules.get("bitd-factions").api;
+const api = game.modules.get("bitd_factions").api;
 api.open(factionId?);
 api.openRound();                 // GM
 api.addEntry({ changes, playerText, gmNote, date, source });   // GM
@@ -157,7 +157,7 @@ api.importData(json, { mode: "merge" | "replace" });           // GM
 ## 7. Technical requirements
 
 - ES modules, `ApplicationV2` with `HandlebarsApplicationMixin`, no build step, no external dependencies. Check v14 APIs in the Foundry documentation instead of relying on memory.
-- `module.json`: id `bitd-factions`, compatibility minimum and verified 14, relationship to the system `blades-in-the-dark`. Manifest: `https://github.com/gebauer/bitd_factions/releases/latest/download/module.json`; download: `bitd-factions.zip` from the same release.
+- `module.json`: id `bitd_factions`, compatibility minimum and verified 14, relationship to the system `blades-in-the-dark`. Manifest: `https://github.com/gebauer/bitd_factions/releases/latest/download/module.json`; download: `bitd_factions.zip` from the same release.
 - Escape all text entered by users. Keep focus and scroll position when a window re-renders.
 - Keep the rules (dice result, ticks, hold, war, idle rounds, player view, import) in plain functions without Foundry dependencies, and test them with `node --test`.
 - German README: installation, setup, use, import format, and the note from ADR-0019.
