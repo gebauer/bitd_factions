@@ -5,33 +5,45 @@ import { commit, getState, tryCommit } from "./store.mjs";
 const { DialogV2 } = foundry.applications.api;
 export const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
-/** Dialog content as an element. Escape all user text before passing it in. */
-export function content(html) {
-  const div = document.createElement("div");
-  div.className = "bitdf-dialog";
-  div.innerHTML = html;
-  return div;
+/**
+ * Open a DialogV2 ("confirm", "prompt" or "wait"). Escape all user text in html first.
+ * Foundry only accepts a plain div without attributes as content, so our class sits on
+ * an inner element. If the element is refused all the same, pass the HTML as text.
+ */
+async function openDialog(kind, title, html, options, width = 480) {
+  const inner = `<div class="bitdf-dialog">${html}</div>`;
+  const open = (content) => DialogV2[kind]({
+    classes: ["bitdf", "bitdf-dlg"], window: { title }, position: { width }, rejectClose: false, modal: true, ...options, content
+  });
+  try {
+    const div = document.createElement("div");
+    div.innerHTML = inner;
+    return await open(div);
+  } catch (err) {
+    console.warn("bitd_factions | Dialog als Element abgelehnt, neuer Versuch als Text.", err);
+  }
+  try { return await open(inner); }
+  catch (err) {
+    console.error("bitd_factions |", err);
+    ui.notifications.error(`Fraktionen: Der Dialog „${title}“ ließ sich nicht öffnen: ${err.message}`);
+    return null;
+  }
 }
 
-export const confirmDialog = (title, html, { yes = "Ja", no = "Abbrechen" } = {}) => DialogV2.confirm({
-  classes: ["bitdf", "bitdf-dlg"], window: { title }, position: { width: 480 }, content: content(html), rejectClose: false, modal: true,
-  yes: { label: yes, default: false }, no: { label: no, default: true }
-});
+export const confirmDialog = (title, html, { yes = "Ja", no = "Abbrechen" } = {}) =>
+  openDialog("confirm", title, html, { yes: { label: yes, default: false }, no: { label: no, default: true } });
 
 /** Form dialog. Resolves to read(form.elements), or null if it was closed. */
-export const formDialog = (title, html, read, { ok = "Speichern", width = 480 } = {}) => DialogV2.prompt({
-  classes: ["bitdf", "bitdf-dlg"], window: { title }, position: { width }, content: content(html), rejectClose: false, modal: true,
-  ok: { label: ok, callback: (ev, button) => read(button.form.elements) }
-});
+export const formDialog = (title, html, read, { ok = "Speichern", width = 480 } = {}) =>
+  openDialog("prompt", title, html, { ok: { label: ok, callback: (ev, button) => read(button.form.elements) } }, width);
 
 /** ADR-0006: after a status change, offer to reveal the hidden factions involved. */
 export async function askReveal(ids) {
   const hidden = getState().factions.filter((f) => ids.includes(f.id) && !f.visible && !f.archived);
   if (!hidden.length) return;
   const rows = hidden.map((f) => `<label class="bitdf-check"><input type="checkbox" name="reveal" value="${esc(f.id)}" ${hidden.length === 1 ? "checked" : ""}> ${esc(f.name)}</label>`).join("");
-  const picked = await DialogV2.wait({
-    classes: ["bitdf", "bitdf-dlg"], window: { title: "Fraktion jetzt aufdecken?" }, position: { width: 480 }, rejectClose: false, modal: true,
-    content: content(`<p>Der Status einer verdeckten Fraktion hat sich geändert. Beim Aufdecken sehen die Spieler Status und bisherige Einträge.</p>${rows}`),
+  const text = `<p>Der Status einer verdeckten Fraktion hat sich geändert. Beim Aufdecken sehen die Spieler Status und bisherige Einträge.</p>${rows}`;
+  const picked = await openDialog("wait", "Fraktion jetzt aufdecken?", text, {
     buttons: [
       { action: "yes", label: "Aufdecken", callback: (ev, button) => [...button.form.querySelectorAll("[name=reveal]:checked")].map((i) => i.value) },
       { action: "no", label: "Verdeckt lassen", default: true, callback: () => [] }
